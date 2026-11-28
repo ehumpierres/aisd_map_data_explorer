@@ -37,6 +37,13 @@ body{font-family:var(--font-anthropic-sans);color:var(--color-fg)}
 .mx-hero .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
 .mx-hero .pills span{background:rgba(255,255,255,.16);border-radius:999px;padding:4px 12px;font-size:var(--cds-font-size-caption);font-weight:600;color:#fff}
 .mx-caution{border-radius:12px;background:rgba(217,119,6,.10);padding:12px 18px}
+.mx-explainer{border-radius:12px;background:rgba(29,78,216,.08);padding:12px 18px}
+.mx-explainer summary{cursor:pointer;font-weight:700;color:var(--color-fg);list-style:revert}
+.mx-ex-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 28px;margin-top:6px}
+.mx-explainer h4{margin:14px 0 4px;font-size:var(--cds-font-size-body)}
+.mx-explainer p{margin:0 0 6px;line-height:1.5}
+.mx-explainer ul{margin:4px 0 6px;padding-left:1.2em}
+.mx-explainer li{margin:4px 0;line-height:1.45}
 .mx-caution summary{cursor:pointer;font-weight:700;color:var(--color-fg);list-style:revert}
 .mx-caution ul{margin:10px 0 2px;padding-left:1.2em}
 .mx-caution li{margin:4px 0;line-height:1.45}
@@ -150,8 +157,50 @@ body{font-family:var(--font-anthropic-sans);color:var(--color-fg)}
       <li><b>School percentiles compare school averages with other schools nationally,</b> not individual students. A school at the 90th percentile has a higher average than about 90% of schools.</li>
       <li><b>Each grade is a different group of children.</b> A dip in one grade is not a drop over time. Groups of 30 to 60 students move several points from year to year by chance.</li>
       <li><b>Grade 7 and 8 math leaves out many accelerated students,</b> who do not take this test, so it is not comparable across middle schools.</li>
-      <li><b>ZIP codes are a rough proxy</b> for a school's families: attendance zones cross ZIP lines. The school's own low-income share is more reliable.</li>
+      <li><b>ZIP codes are a rough proxy</b> for a school's families: attendance zones cross ZIP lines. The map's attendance zone view fits better, and the school's own low-income share is more reliable still.</li>
     </ul>
+  </details>
+  <details class="mx-explainer" id="map-explainer">
+    <summary>&#9432; MAP test explainer: what the test is, why its scores are so detailed, and how these results became public</summary>
+    <div class="mx-ex-grid">
+      <div>
+        <h4>What MAP Growth is</h4>
+        <p>MAP Growth is a test made by NWEA that Austin ISD gives several times a year (fall, winter and spring) in math, reading and, in middle school, science. It is not the state test (STAAR) and it does not count toward grades. Teachers use it to see what each child already knows and what they are ready to learn next, and to measure how much they grow over the year.</p>
+        <h4>It adapts to each child</h4>
+        <p>MAP Growth is taken on a computer and adjusts as the child answers. It starts with a question around the child's grade level. A correct answer makes the next question harder; a wrong one makes it easier. Within a few dozen questions it homes in on the level where the child gets about half the questions right, and that level is the score. Two children in the same class can see very different questions.</p>
+        <h4>Why that makes the scores so rich</h4>
+        <ul>
+          <li><b>It measures far above and below grade level.</b> A fixed grade-level test tops out when a strong student gets everything right, and says little when a struggling student gets most things wrong. An adaptive test keeps going until it finds each child's actual level, so it can show a second grader working at fourth-grade level, or a sixth grader at third-grade level.</li>
+          <li><b>One scale for every grade.</b> Scores are reported in RIT points (short for Rasch unit, after the statistical model behind the test). The scale runs continuously from kindergarten through high school, like a height chart: a reading score of 210 means the same thing in grade 3 or grade 7.</li>
+          <li><b>Equal steps.</b> Ten RIT points of growth mean the same amount of learning whether a child starts low or high, so growth can be compared fairly across children and schools.</li>
+          <li><b>Built for measuring growth.</b> Because the same scale is used every term and year, fall-to-fall change for the same students (the growth figures on this page) is meaningful.</li>
+          <li><b>National comparisons.</b> NWEA tests millions of students and publishes national norms, which turn a RIT score into a percentile for a student, or for a school's average compared with other schools.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>How to read the numbers here</h4>
+        <ul>
+          <li><b>RIT:</b> the school's average score in a grade and subject. Compare RIT only within the same grade and subject, since scores rise as children get older.</li>
+          <li><b>School percentile:</b> where that average falls among school averages nationally. It is not the percentile of a typical student, which is usually closer to 50 (see "How the average student compares nationally" in the school profile).</li>
+          <li><b>Growth percentile:</b> how much the same students grew from fall 2025 to fall 2026 compared with students nationally who started at the same score. 50 is typical.</li>
+        </ul>
+        <h4>Limits to keep in mind</h4>
+        <ul>
+          <li>It is one test on one day. A tired or rushed child scores lower, and small groups of students swing from year to year.</li>
+          <li>A school's average reflects who attends as much as how it teaches; growth is the fairer view of a school's effect.</li>
+          <li>Many advanced 7th and 8th graders take a different math course test, so their schools' middle school math results cover only part of the grade.</li>
+        </ul>
+        <h4>How these results became public</h4>
+        <p>In Texas, records held by public school districts are covered by the Texas Public Information Act, the state counterpart of the federal Freedom of Information Act (FOIA), which applies only to federal agencies. Anyone can ask a district for public information, for any reason. These campus results were obtained from Austin ISD through a public information request and published by Kendall Pace on Tableau Public.</p>
+        <p>Individual student records stay private. Federal student privacy law (FERPA) and the Act's student-records exception keep them confidential, so only school-level summaries are released: averages and percentiles for a whole grade or a student group. Results for very small groups are withheld so that no child can be identified, which is why some groups are missing here. No names or individual scores appear anywhere in this data.</p>
+        <h4>Learn more</h4>
+        <ul>
+          <li><a href="https://www.nwea.org/uploads/FamilyGuidetoMAPGrowth.pdf" target="_blank" rel="noopener">NWEA: A family guide to MAP Growth</a></li>
+          <li><a href="https://www.nwea.org/the-map-suite/common-questions-families/" target="_blank" rel="noopener">NWEA: Common questions from families</a></li>
+          <li><a href="https://austinisd.org/texas-public-information-act" target="_blank" rel="noopener">Austin ISD: Texas Public Information Act requests</a></li>
+        </ul>
+      </div>
+    </div>
   </details>
 
   <div class="mx-step" id="step-select">
@@ -225,7 +274,7 @@ body{font-family:var(--font-anthropic-sans);color:var(--color-fg)}
     <div class="mx-panel" id="profile-dist">
       <h3>How the average student compares nationally</h3>
       <div class="mx-chips" data-draw="chips" data-keys="school,grade,subject,subgroup"></div>
-      <p class="mx-muted">The school percentile above compares this school's average with other schools. This section compares its students with students: the blue curve is the estimated spread of scores at this school, and the gray dashed curve is all U.S. students in the same grade (NWEA 2025 fall norms). The curves assume scores follow a bell shape. Point at the chart to see the national percentile of any score. Pick a grade and subject at the top, or click a row in the table.</p>
+      <p class="mx-muted">The school percentile above compares this school's average with other schools. This section compares its students with students: the blue curve is the estimated spread of scores at this school, and the gray dashed curve is all U.S. students in the same grade (NWEA 2025 fall norms). The curves assume scores follow a bell shape, which the data cannot confirm: the school curve fades away from its average because the far ends are where real scores are most likely to differ (a lopsided spread or two groups of students). Point at the chart to see the national percentile of any score. Pick a grade and subject at the top, or click a row in the table.</p>
       <p class="mx-dist-summary" data-draw="distSummary" data-source="distribution"></p>
       <div class="mx-cards" data-draw="distCards" data-source="distribution"></div>
       <div class="mx-legend"><span><span class="sw" style="background:#1d4ed8;opacity:.6"></span>This school (estimated spread)</span><span><span class="sw" style="background:#9aa4b2"></span>Students nationally, same grade</span></div>

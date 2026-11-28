@@ -70,18 +70,42 @@ dash.draw('distChart', (el) => {
   const y = d3.scaleLinear([0, ymax], [H - m.b, m.t]);
   const svg = d3.select(el).append('svg').attr('viewBox', '0 0 ' + W + ' ' + H).attr('height', H).attr('role', 'img')
     .attr('aria-label', 'Bell curves comparing the spread of RIT scores at ' + p.school + ' with students nationally');
+  const fit = (t) => { try { const b = t.node().getBBox(); if (b.x + b.width > W - m.r) { t.attr('text-anchor', 'end').attr('x', W - m.r); t.selectAll('tspan').attr('x', W - m.r); } else if (b.x < m.l) { t.attr('text-anchor', 'start').attr('x', m.l); t.selectAll('tspan').attr('x', m.l); } } catch (e) {} };
   const area = (mu, s) => d3.area().x((v) => x(v)).y0(H - m.b).y1((v) => y(pdf(v, mu, s)))(xs);
   const line = (mu, s) => d3.line().x((v) => x(v)).y((v) => y(pdf(v, mu, s)))(xs);
   svg.append('g').attr('class', 'axis').attr('transform', 'translate(0,' + (H - m.b) + ')').call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 90))));
   svg.append('text').attr('x', (m.l + W - m.r) / 2).attr('y', H - 6).attr('text-anchor', 'middle').text('RIT score →');
   svg.append('path').attr('d', area(r.national_mean, r.national_sd)).style('fill', '#9aa4b2').style('opacity', 0.25);
   svg.append('path').attr('d', line(r.national_mean, r.national_sd)).style('fill', 'none').style('stroke', '#7b8594').style('stroke-width', 2).style('stroke-dasharray', '5 4');
-  svg.append('path').attr('d', area(r.avg_rit, r.rit_sd)).style('fill', '#1d4ed8').style('opacity', 0.22);
-  svg.append('path').attr('d', line(r.avg_rit, r.rit_sd)).style('fill', 'none').style('stroke', '#1d4ed8').style('stroke-width', 2.5);
+  // Fade the school curve away from its average: the bell shape is an assumption, least reliable in the tails.
+  const defs = svg.append('defs');
+  const fade = (id, maxOp) => {
+    const g = defs.append('linearGradient').attr('id', id).attr('gradientUnits', 'userSpaceOnUse').attr('x1', x(lo)).attr('x2', x(hi)).attr('y1', 0).attr('y2', 0);
+    const pos = (v) => Math.max(0, Math.min(1, (v - lo) / (hi - lo)));
+    [[r.avg_rit - 2.5 * r.rit_sd, 0.12], [r.avg_rit - r.rit_sd, 1], [r.avg_rit + r.rit_sd, 1], [r.avg_rit + 2.5 * r.rit_sd, 0.12]]
+      .forEach(([v, o]) => g.append('stop').attr('offset', pos(v)).attr('stop-color', '#1d4ed8').attr('stop-opacity', o * maxOp));
+  };
+  const gid = 'mxfade' + Math.random().toString(36).slice(2, 8);
+  fade(gid + 'a', 0.24); fade(gid + 'l', 1);
+  svg.append('path').attr('d', area(r.avg_rit, r.rit_sd)).style('fill', 'url(#' + gid + 'a)');
+  svg.append('path').attr('d', line(r.avg_rit, r.rit_sd)).style('fill', 'none').style('stroke', 'url(#' + gid + 'l)').style('stroke-width', 2.5);
+  // Label the curve itself and its least certain tail
+  const peakY = y(pdf(r.avg_rit, r.avg_rit, r.rit_sd));
+  const tailV = r.avg_rit >= r.national_mean ? r.avg_rit + 2 * r.rit_sd : r.avg_rit - 2 * r.rit_sd;
+  const tailOk = tailV > lo && tailV < hi;
+  const lab = svg.append('text').attr('x', x(r.avg_rit + (r.avg_rit >= r.national_mean ? 0.9 : -0.9) * r.rit_sd)).attr('y', Math.max(m.t + 34, peakY + 30))
+    .attr('text-anchor', r.avg_rit >= r.national_mean ? 'start' : 'end').style('fill', '#1d4ed8').style('font-size', '12px').style('font-weight', 600)
+    .style('paint-order', 'stroke').style('stroke', 'var(--color-panel)').style('stroke-width', 3);
+  lab.append('tspan').text('Estimated spread at this school');
+  lab.append('tspan').attr('x', lab.attr('x')).attr('dy', '1.2em').style('font-weight', 400).text('(assumes a bell shape)');
+  fit(lab);
+  if (tailOk) svg.append('text').attr('x', x(tailV)).attr('y', y(pdf(tailV, r.avg_rit, r.rit_sd)) - 8).attr('text-anchor', 'middle')
+    .text('faded: least certain').style('fill', '#1d4ed8').style('opacity', 0.75).style('font-size', '11px').style('font-style', 'italic')
+    .style('paint-order', 'stroke').style('stroke', 'var(--color-panel)').style('stroke-width', 3).call(fit);
   const vline = (v, col, label, anchor, dy) => {
     svg.append('line').attr('x1', x(v)).attr('x2', x(v)).attr('y1', m.t - 4).attr('y2', H - m.b).style('stroke', col).style('stroke-width', 2);
-    svg.append('text').attr('x', x(v) + (anchor === 'start' ? 6 : -6)).attr('y', m.t + dy).attr('text-anchor', anchor).text(label).style('fill', col).style('font-weight', 700)
-      .style('paint-order', 'stroke').style('stroke', 'var(--color-panel)').style('stroke-width', 3);
+    fit(svg.append('text').attr('x', x(v) + (anchor === 'start' ? 6 : -6)).attr('y', m.t + dy).attr('text-anchor', anchor).text(label).style('fill', col).style('font-weight', 700)
+      .style('paint-order', 'stroke').style('stroke', 'var(--color-panel)').style('stroke-width', 3));
   };
   const right = r.avg_rit >= r.national_mean;
   vline(r.national_mean, '#5f6673', 'National average ' + r.national_mean, right ? 'end' : 'start', 0);
@@ -91,7 +115,8 @@ dash.draw('distChart', (el) => {
     .on('mousemove', (ev) => {
       const v = x.invert(d3.pointer(ev)[0]);
       const nat = Math.round(MX.ncdf((v - r.national_mean) / r.national_sd) * 100), sch = Math.round(MX.ncdf((v - r.avg_rit) / r.rit_sd) * 100);
-      tip.show(ev, ['RIT ' + Math.round(v), 'National percentile of this score: ' + window.MX.ord(nat), 'Share of ' + p.school + ' students below it: about ' + sch + '%']);
+      const far = Math.abs(v - r.avg_rit) > r.rit_sd;
+      tip.show(ev, ['RIT ' + Math.round(v), 'National percentile of this score: ' + window.MX.ord(nat), 'Share of ' + p.school + ' students below it: about ' + sch + '% (estimate)'].concat(far ? ['Far from the school average, so this share is a rough guess: the real shape of scores here is unknown'] : []));
     }).on('mouseleave', () => tip.hide());
 });
 
