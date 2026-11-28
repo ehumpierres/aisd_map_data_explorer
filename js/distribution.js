@@ -37,7 +37,12 @@ dash.draw('distSummary', (el) => {
   if (!r) { el.append('No result for ' + p.school + ' in grade ' + p.grade + ' ' + p.subject + ' for this student group. Pick another grade or subject above.'); return; }
   const w = 'subject=' + r.subject + '&grade=' + r.grade;
   const b = (txt, field) => { const s = document.createElement('b'); s.textContent = txt; s.setAttribute('data-source', 'distribution'); s.setAttribute('data-field', field); s.setAttribute('data-where', w); return s; };
-  el.append('In grade ' + r.grade + ' ' + r.subject + ', ' + p.school + ' students average ', b(String(r.avg_rit), 'avg_rit'), ' RIT, with a spread of ', b(String(r.rit_sd), 'rit_sd'),
+  const src = (window.MX.rows() || []).find((x) => x.campus === p.school && x.grade === r.grade && x.subject === r.subject && x.subgroup === p.subgroup);
+  const nPart = [];
+  if (src && src.n != null) { const nb = document.createElement('b'); nb.textContent = String(src.n); nb.setAttribute('data-source', 'scores'); nb.setAttribute('data-field', 'n');
+    nb.setAttribute('data-where', 'campus=' + encodeURIComponent(p.school) + '&subgroup=' + encodeURIComponent(p.subgroup) + '&subject=' + r.subject + '&grade=' + r.grade);
+    nPart.push(' (', nb, ' tested)'); }
+  el.append('In grade ' + r.grade + ' ' + r.subject + ', ' + p.school + ' students', ...nPart, ' average ', b(String(r.avg_rit), 'avg_rit'), ' RIT, with a spread of ', b(String(r.rit_sd), 'rit_sd'),
     ' points. A student scoring that average sits at the ', b(window.MX.ord(r.avg_student_pct), 'avg_student_pct'), ' percentile of students nationally (the school percentile, which compares schools, is ',
     b(r.school_pct == null ? 'not reported' : window.MX.ord(r.school_pct), 'school_pct'), '). About ', b(r.est_share_above_national_avg + '%', 'est_share_above_national_avg'), ' of these students score above the national average student.');
 });
