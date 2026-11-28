@@ -76,6 +76,7 @@ body{font-family:var(--font-anthropic-sans);color:var(--color-fg)}
 .mx-heat td.sel{outline:3px solid var(--color-fg);outline-offset:-3px}
 .mx-heat td.empty{color:var(--color-fg-muted);background:var(--color-bg)}
 .mx-heat td .v{font-size:1.5rem;font-weight:800;display:block}
+.mx-heat td .k{font-size:var(--cds-font-size-caption);font-weight:600;text-transform:uppercase;letter-spacing:.04em;opacity:.85;display:block;margin:-2px 0 4px}
 .mx-heat td .r{font-size:var(--cds-font-size-caption);opacity:.9;display:block}
 .mx-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
 .mx-legend span.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
@@ -190,7 +191,7 @@ body{font-family:var(--font-anthropic-sans);color:var(--color-fg)}
       <div class="mx-chips" data-draw="chips" data-keys="school,subgroup,analysis"></div>
       <div class="mx-explain" data-draw="explain" data-kind="heat" data-source="medianGap"></div>
       <div class="mx-legend" data-draw="legend" data-legend="heat"></div>
-      <p class="mx-muted">Each cell shows the fall 2026 school percentile and the school's rank among AISD schools for that grade and subject (ranked by average RIT score). With Analysis on, cells show the gap to the AISD median instead. The outlined cell is the selected grade and subject; click a cell to select it.</p>
+      <p class="mx-muted"><strong>The big number in each cell is a percentile</strong> (1st to 99th): where this school's average score falls among U.S. schools in fall 2026. 50th is a typical school; 5th means 95% of schools scored higher. Below it is the school's rank among AISD schools for that grade and subject (by average RIT score). With Analysis on, the bottom line shows instead how many percentile points the school sits above or below the AISD median. The outlined cell is the selected grade and subject; click a cell to select it.</p>
       <div style="overflow-x:auto" data-draw="heat" data-source="scores medianGap"></div>
     </div>
     <div class="mx-panel" id="profile-dist">

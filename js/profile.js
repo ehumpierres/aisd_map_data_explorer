@@ -71,12 +71,15 @@ dash.draw('heat', (el) => {
       else { td.style.background = color(me.pct); td.style.color = me.pct > 55 ? '#fff' : '#111'; }
       if (+p.grade === g && p.subject === sub) td.classList.add('sel');
       td.style.cursor = 'pointer';
-      const v = document.createElement('span'); v.className = 'v'; v.textContent = String(Math.round(me.pct));
+      const ord = MX.ord ? MX.ord(me.pct) : String(Math.round(me.pct));
+      const v = document.createElement('span'); v.className = 'v'; v.textContent = ord;
+      const k = document.createElement('span'); k.className = 'k'; k.textContent = 'percentile';
       v.setAttribute('data-source','scores'); v.setAttribute('data-field','pct');
       v.setAttribute('data-where', 'campus=' + encodeURIComponent(s.campus) + '&subgroup=' + encodeURIComponent(p.subgroup) + '&subject=' + sub + '&grade=' + g);
       const r = document.createElement('span'); r.className = 'r';
-      r.textContent = on && gp ? (gp.gap >= 0 ? '+' : '') + gp.gap + ' vs. median' : (rk ? '#' + rk.rank + ' of ' + rk.of : '');
-      td.append(v, r);
+      r.textContent = on && gp ? (gp.gap >= 0 ? '+' : '') + gp.gap + ' pts vs. AISD median' : (rk ? 'Rank ' + rk.rank + ' of ' + rk.of + ' in AISD' : '');
+      td.title = sub + ', grade ' + g + ': ' + ord + ' percentile among U.S. schools' + (rk ? '; rank ' + rk.rank + ' of ' + rk.of + ' AISD schools by average RIT' : '') + (gp ? '; ' + (gp.gap >= 0 ? '+' : '') + gp.gap + ' percentile points vs. the AISD median' : '');
+      td.append(v, k, r);
       td.onclick = () => dash.setParams({grade: g, subject: sub});
       tr.appendChild(td);
     });
