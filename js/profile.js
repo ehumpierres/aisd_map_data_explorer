@@ -66,6 +66,10 @@ dash.draw('heat', (el) => {
       const me = list.find((r) => r.campus === s.campus);
       if (!me || me.pct == null) { td.textContent = '–'; td.className = 'empty'; tr.appendChild(td); return; }
       const rk = MX.rankOf(list, 'rit', s.campus);
+      const rd = rows.find((r) => r.campus === s.campus && r.grade === g && r.subject === 'Reading' && r.subgroup === p.subgroup);
+      const refN = rd && rd.n ? rd.n : null;
+      const share = refN && me.n ? me.n / refN : null;
+      const partial = sub !== 'Reading' && (sub === 'Science' || (share != null && share < 0.6));
       const gp = gapOf(sub, g);
       if (on && gp) { td.style.background = MX.gapColor(gp.gap); td.style.color = Math.abs(gp.gap) > 25 ? '#fff' : '#111'; }
       else { td.style.background = color(me.pct); td.style.color = me.pct > 55 ? '#fff' : '#111'; }
@@ -80,6 +84,13 @@ dash.draw('heat', (el) => {
       r.textContent = on && gp ? (gp.gap >= 0 ? '+' : '') + gp.gap + ' pts vs. AISD median' : (rk ? 'Rank ' + rk.rank + ' of ' + rk.of + ' in AISD' : '');
       td.title = sub + ', grade ' + g + ': ' + ord + ' percentile among U.S. schools' + (rk ? '; rank ' + rk.rank + ' of ' + rk.of + ' AISD schools by average RIT' : '') + (gp ? '; ' + (gp.gap >= 0 ? '+' : '') + gp.gap + ' percentile points vs. the AISD median' : '');
       td.append(v, k, r);
+      if (partial) {
+        td.classList.add('partial');
+        const w = document.createElement('span'); w.className = 'w';
+        w.textContent = 'Partial: ' + me.n + (refN ? ' of ~' + refN : '') + ' tested';
+        td.appendChild(w);
+        td.title += '. Partial: only ' + me.n + (refN ? ' of about ' + refN : '') + ' students in this grade took this test' + (sub === 'Math' ? ' (many advanced students take Algebra or Geometry instead)' : '') + ', so this figure may not represent the whole grade.';
+      }
       td.onclick = () => dash.setParams({grade: g, subject: sub});
       tr.appendChild(td);
     });
