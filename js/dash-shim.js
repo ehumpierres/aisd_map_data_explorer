@@ -1,7 +1,7 @@
 // Minimal standalone stand-in for the dashboard runtime: loads local data files,
 // runs calculations and redraws every chart when a control changes.
 (function(){
-  const files = {scores: 'data/scores.csv', schools: 'data/schools.csv', zips: 'data/zips.json'};
+  const files = {scores: 'data/scores.csv', schools: 'data/schools.csv', zips: 'data/zips.json', norms: 'data/norms.csv'};
   const loaded = {}; const calcs = {}; const draws = []; const listeners = [];
   const defaults = {school:'Mathews Elementary', grade:4, subject:'Math', subgroup:'All Students', measure:'rit', topn:'10', compare:'similar', xvar:'pct_low_income', zipvar:'median_income', dotvar:'pct', analysis:false};
   let params = Object.assign({}, defaults);
@@ -45,8 +45,8 @@
   document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.mx-tab')) setTimeout(schedule, 0); });
   const clean = (rows) => rows.map((r) => { const o = {}; for (const k in r) o[k] = r[k] === '' ? null : r[k]; return o; });
   window.addEventListener('DOMContentLoaded', () => {
-    Promise.all([d3.csv(files.scores), d3.csv(files.schools), d3.json(files.zips)]).then(([s, sc, z]) => {
-      loaded.scores = clean(s); loaded.schools = clean(sc); loaded.zips = z;
+    Promise.all([d3.csv(files.scores), d3.csv(files.schools), d3.json(files.zips), d3.csv(files.norms)]).then(([s, sc, z, nm]) => {
+      loaded.scores = clean(s); loaded.schools = clean(sc); loaded.zips = z; loaded.norms = clean(nm);
       ready = true; runAll();
     }).catch((e) => { console.error(e); document.body.insertAdjacentHTML('afterbegin', '<p style="color:#c0392b;padding:16px">The data failed to load.</p>'); });
   });

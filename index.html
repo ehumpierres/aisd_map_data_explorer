@@ -104,6 +104,12 @@ body{font-family:var(--font-anthropic-sans);color:var(--color-fg)}
 .mx-analysis-btn .on{display:none}
 .mx-analysis-btn[aria-pressed="true"] .on{display:inline}
 .mx-analysis-btn[aria-pressed="true"] .off{display:none}
+.mx-dist-summary{font-size:var(--cds-font-size-body);line-height:1.55}
+.mx-dtable{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:var(--cds-font-size-caption)}
+.mx-dtable th{text-align:right;color:var(--color-fg-muted);font-weight:700;padding:6px 8px;border-bottom:1px solid var(--color-border-line)}
+.mx-dtable th:first-child,.mx-dtable td:first-child{text-align:left}
+.mx-dtable td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--color-border-line)}
+.mx-dtable tr.sel td{background:rgba(29,78,216,.08);font-weight:700}
 .mx-insight-head{font-weight:700}
 .mx-gap-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
 .mx-gap{background:var(--color-bg);border-radius:8px;border-top:4px solid;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
@@ -186,6 +192,17 @@ body{font-family:var(--font-anthropic-sans);color:var(--color-fg)}
       <div class="mx-legend" data-draw="legend" data-legend="heat"></div>
       <p class="mx-muted">Each cell shows the fall 2026 school percentile and the school's rank among AISD schools for that grade and subject (ranked by average RIT score). With Analysis on, cells show the gap to the AISD median instead. The outlined cell is the selected grade and subject; click a cell to select it.</p>
       <div style="overflow-x:auto" data-draw="heat" data-source="scores medianGap"></div>
+    </div>
+    <div class="mx-panel" id="profile-dist">
+      <h3>How the average student compares nationally</h3>
+      <div class="mx-chips" data-draw="chips" data-keys="school,grade,subject,subgroup"></div>
+      <p class="mx-muted">The school percentile above compares this school's average with other schools. This section compares its students with students: the blue curve is the estimated spread of scores at this school, and the gray dashed curve is all U.S. students in the same grade (NWEA 2025 fall norms). The curves assume scores follow a bell shape. Point at the chart to see the national percentile of any score. Pick a grade and subject at the top, or click a row in the table.</p>
+      <p class="mx-dist-summary" data-draw="distSummary" data-source="distribution"></p>
+      <div class="mx-cards" data-draw="distCards" data-source="distribution"></div>
+      <div class="mx-legend"><span><span class="sw" style="background:#1d4ed8;opacity:.6"></span>This school (estimated spread)</span><span><span class="sw" style="background:#9aa4b2"></span>Students nationally, same grade</span></div>
+      <div class="mx-chart" data-draw="distChart" data-source="distribution" style="min-height:300px"></div>
+      <div style="overflow-x:auto" data-draw="distTable" data-source="distribution"></div>
+      <p class="mx-muted">National means and spreads: NWEA 2025 MAP Growth norms, fall, student achievement. "Average of student percentiles" and "Above national average" are estimates from the school's average and spread, since individual student scores are not public.</p>
     </div>
   </section>
 
@@ -368,6 +385,7 @@ body{font-family:var(--font-anthropic-sans);color:var(--color-fg)}
 <script src="js/growth.js"></script>
 <script src="js/neighborhood.js"></script>
 <script src="js/map.js"></script>
+<script src="js/distribution.js"></script>
 </div>
 </body>
 </html>
