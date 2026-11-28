@@ -7,6 +7,8 @@ window.MX.ncdf = function(z){
   return z > 0 ? 1 - p : p;
 };
 
+window.MX.ord = (n) => { const v = Math.round(Number(n)); const m100 = v % 100, m10 = v % 10; return v + ((m100 >= 11 && m100 <= 13) ? 'th' : m10 === 1 ? 'st' : m10 === 2 ? 'nd' : m10 === 3 ? 'rd' : 'th'); };
+
 dash.calc('distribution', {
   inputs: ['scores', 'norms'],
   title: 'Average student vs. national students',
@@ -36,16 +38,16 @@ dash.draw('distSummary', (el) => {
   const w = 'subject=' + r.subject + '&grade=' + r.grade;
   const b = (txt, field) => { const s = document.createElement('b'); s.textContent = txt; s.setAttribute('data-source', 'distribution'); s.setAttribute('data-field', field); s.setAttribute('data-where', w); return s; };
   el.append('In grade ' + r.grade + ' ' + r.subject + ', ' + p.school + ' students average ', b(String(r.avg_rit), 'avg_rit'), ' RIT, with a spread of ', b(String(r.rit_sd), 'rit_sd'),
-    ' points. A student scoring that average sits at the ', b(r.avg_student_pct + 'th', 'avg_student_pct'), ' percentile of students nationally (the school percentile, which compares schools, is ',
-    b(r.school_pct == null ? 'not reported' : r.school_pct + 'th', 'school_pct'), '). About ', b(r.est_share_above_national_avg + '%', 'est_share_above_national_avg'), ' of these students score above the national average student.');
+    ' points. A student scoring that average sits at the ', b(window.MX.ord(r.avg_student_pct), 'avg_student_pct'), ' percentile of students nationally (the school percentile, which compares schools, is ',
+    b(r.school_pct == null ? 'not reported' : window.MX.ord(r.school_pct), 'school_pct'), '). About ', b(r.est_share_above_national_avg + '%', 'est_share_above_national_avg'), ' of these students score above the national average student.');
 });
 
 dash.draw('distCards', (el) => {
   const r = mxDistRow(); el.replaceChildren(); if (!r) return;
   const w = 'subject=' + r.subject + '&grade=' + r.grade;
   [['Average RIT', String(r.avg_rit), 'avg_rit', '#1d4ed8', 'National average student: ' + r.national_mean],
-   ['Average student, national percentile', r.avg_student_pct + 'th', 'avg_student_pct', '#2e8b57', 'Where a student at the school average ranks among students'],
-   ['School percentile', r.school_pct == null ? '–' : r.school_pct + 'th', 'school_pct', '#7c3aed', 'Where the school average ranks among schools'],
+   ['Average student, national percentile', window.MX.ord(r.avg_student_pct), 'avg_student_pct', '#2e8b57', 'Where a student at the school average ranks among students'],
+   ['School percentile', r.school_pct == null ? '–' : window.MX.ord(r.school_pct), 'school_pct', '#7c3aed', 'Where the school average ranks among schools'],
    ['Above the national average', r.est_share_above_national_avg + '%', 'est_share_above_national_avg', '#0e7490', 'Estimated share of students']
   ].forEach(([lab, val, field, col, sub]) => {
     const c = document.createElement('div'); c.className = 'mx-card'; c.style.setProperty('--accent', col);
@@ -83,13 +85,13 @@ dash.draw('distChart', (el) => {
   };
   const right = r.avg_rit >= r.national_mean;
   vline(r.national_mean, '#5f6673', 'National average ' + r.national_mean, right ? 'end' : 'start', 0);
-  vline(r.avg_rit, '#1d4ed8', 'School average ' + r.avg_rit + ' (' + r.avg_student_pct + 'th percentile)', right ? 'start' : 'end', 16);
+  vline(r.avg_rit, '#1d4ed8', 'School average ' + r.avg_rit + ' (' + window.MX.ord(r.avg_student_pct) + ' percentile)', right ? 'start' : 'end', 16);
   const tip = MX.tip(el);
   svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill', 'transparent')
     .on('mousemove', (ev) => {
       const v = x.invert(d3.pointer(ev)[0]);
       const nat = Math.round(MX.ncdf((v - r.national_mean) / r.national_sd) * 100), sch = Math.round(MX.ncdf((v - r.avg_rit) / r.rit_sd) * 100);
-      tip.show(ev, ['RIT ' + Math.round(v), 'National percentile of this score: ' + nat + 'th', 'Share of ' + p.school + ' students below it: about ' + sch + '%']);
+      tip.show(ev, ['RIT ' + Math.round(v), 'National percentile of this score: ' + window.MX.ord(nat), 'Share of ' + p.school + ' students below it: about ' + sch + '%']);
     }).on('mouseleave', () => tip.hide());
 });
 
@@ -106,7 +108,7 @@ dash.draw('distTable', (el) => {
   rows.forEach((r) => {
     const tr = document.createElement('tr'); tr.setAttribute('data-key', r.subject + ',' + r.grade); if (r.grade === Number(p.grade)) tr.className = 'sel';
     cols.forEach(([f]) => { const td = document.createElement('td'); const v = r[f];
-      td.textContent = v == null ? '–' : (f.endsWith('pct') ? v + 'th' : (f.startsWith('est_share') ? v + '%' : String(v))); tr.appendChild(td); });
+      td.textContent = v == null ? '–' : (f.endsWith('pct') ? window.MX.ord(v) : (f.startsWith('est_share') ? v + '%' : String(v))); tr.appendChild(td); });
     tr.style.cursor = 'pointer'; tr.onclick = () => dash.setParams({grade: r.grade});
     tb.appendChild(tr);
   });
