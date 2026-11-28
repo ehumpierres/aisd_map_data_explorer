@@ -3,7 +3,7 @@
 (function(){
   const files = {scores: 'data/scores.csv', schools: 'data/schools.csv', zips: 'data/zips.json', norms: 'data/norms.csv', zones: 'data/zones.json'};
   const loaded = {}; const calcs = {}; const draws = []; const listeners = [];
-  const defaults = {school:'Mathews Elementary', grade:4, subject:'Math', subgroup:'All Students', measure:'rit', topn:'10', compare:'similar', xvar:'pct_low_income', zipvar:'median_income', dotvar:'pct', geo:'zip', analysis:true};
+  const defaults = {school:'Mathews Elementary', grade:4, subject:'Math', subgroup:'All Students', measure:'rit', topn:'all', compare:'similar', xvar:'pct_low_income', zipvar:'median_income', dotvar:'pct', geo:'zip', analysis:true};
   let params = Object.assign({}, defaults);
   let calcCache = {};
   const dash = window.dash = {
