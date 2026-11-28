@@ -60,3 +60,20 @@ dash.calc('fitStats', {
     ];
   }
 });
+
+dash.calc('contextMedians', {
+  inputs: ['schools'],
+  title: 'AISD medians for school context measures',
+  description: 'For elementary and middle schools separately: the median across AISD schools of each attendance-zone and Texas Education Agency measure shown in the school profile.',
+  fn: (schools) => {
+    const fields = ['zone_median_income','zone_median_home_value','zone_pct_bachelors','pct_el','chronic_abs','teacher_avg_exp','pct_teachers_0_5'];
+    const med = (a) => { const s = a.slice().sort((x, y) => x - y); const m = s.length >> 1; return s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : null; };
+    const out = [];
+    ['Elementary','Middle'].forEach((level) => fields.forEach((measure) => {
+      const v = schools.filter((s) => s.level === level && s[measure] !== null && s[measure] !== '' && !isNaN(Number(s[measure]))).map((s) => Number(s[measure]));
+      const m = med(v);
+      out.push({level, measure, median: m == null ? null : Math.round(m * 10) / 10, schools: v.length});
+    }));
+    return out;
+  }
+});

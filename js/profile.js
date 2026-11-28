@@ -84,6 +84,13 @@ dash.draw('heat', (el) => {
       r.textContent = on && gp ? (gp.gap >= 0 ? '+' : '') + gp.gap + ' pts vs. AISD median' : (rk ? 'Rank ' + rk.rank + ' of ' + rk.of + ' in AISD' : '');
       td.title = sub + ', grade ' + g + ': ' + ord + ' percentile among U.S. schools' + (rk ? '; rank ' + rk.rank + ' of ' + rk.of + ' AISD schools by average RIT' : '') + (gp ? '; ' + (gp.gap >= 0 ? '+' : '') + gp.gap + ' percentile points vs. the AISD median' : '');
       td.append(v, k, r);
+      const nn = document.createElement('span'); nn.className = 'n';
+      const nb = document.createElement('span'); nb.textContent = String(me.n);
+      nb.setAttribute('data-source','scores'); nb.setAttribute('data-field','n');
+      nb.setAttribute('data-where', v.getAttribute('data-where'));
+      nn.append(nb, ' students tested');
+      if (!partial && me.n != null) td.appendChild(nn);
+      td.title += (me.n != null ? '. Based on ' + me.n + ' students tested' : '');
       if (partial) {
         td.classList.add('partial');
         const w = document.createElement('span'); w.className = 'w';
@@ -97,5 +104,62 @@ dash.draw('heat', (el) => {
     tb.appendChild(tr);
   });
   t.appendChild(tb);
-  el.replaceChildren(t);
+  const key = document.createElement('div'); key.className = 'mx-key';
+  const lab = document.createElement('span'); lab.className = 'mx-key-label';
+  lab.textContent = on ? 'Color: percentile points above or below the AISD median' : 'Color: percentile among U.S. schools (darker is higher)';
+  const scale = on ? MX.gapColor : color; const dom = on ? [-40, 40] : [0, 100];
+  const stops = d3.range(0, 1.0001, 0.1).map((f) => scale(dom[0] + f * (dom[1] - dom[0])) + ' ' + Math.round(f * 100) + '%');
+  const barWrap = document.createElement('span'); barWrap.className = 'mx-key-scale';
+  const bar = document.createElement('span'); bar.className = 'mx-key-bar'; bar.style.background = 'linear-gradient(90deg,' + stops.join(',') + ')';
+  const ticks = document.createElement('span'); ticks.className = 'mx-key-ticks';
+  (on ? ['Below (−40)', 'At median', 'Above (+40)'] : ['1st', '50th', '99th']).forEach((x) => { const e = document.createElement('span'); e.textContent = x; ticks.appendChild(e); });
+  barWrap.append(bar, ticks);
+  const part = document.createElement('span'); part.className = 'mx-key-part';
+  const sw = document.createElement('span'); sw.className = 'mx-key-sw';
+  part.append(sw, 'Striped: partial grade tested');
+  key.append(lab, barWrap, part);
+  el.replaceChildren(key, t);
 });
+
+// Attendance zone and school context cards
+(function(){
+  const sub = (el, parts) => { el.replaceChildren(); parts.forEach((p) => { if (typeof p === 'string') el.append(p); else { const s = document.createElement('span'); s.textContent = p.t; s.setAttribute('data-source', p.src); s.setAttribute('data-field', p.f); if (p.w) s.setAttribute('data-where', p.w); el.append(s); } }); };
+  const medOf = (level, measure) => { const c = dash.data('contextMedians'); if (c.status !== 'ok' || !c.data) return null; return c.data.find((r) => r.level === level && r.measure === measure) || null; };
+  const medPart = (s, measure, fmt) => { const m = medOf(s.level, measure); return m && m.median != null ? [{t: fmt(m.median), src: 'contextMedians', f: 'median', w: 'level=' + s.level + '&measure=' + measure}] : ['–']; };
+  const lvl = (s) => s.level === 'Middle' ? 'middle' : 'elementary';
+  const W = (s) => 'campus=' + encodeURIComponent(s.campus);
+  const pct = (v) => (Math.round(v * 10) / 10) + '%';
+  const sel = () => window.MX.school(dash.params().school);
+  dash.draw('cZInc', mxCard('zone_median_income', (v) => window.MX.fmtMoney(v)));
+  dash.draw('cZHome', mxCard('zone_median_home_value', (v) => window.MX.fmtMoney(v)));
+  dash.draw('cZBa', mxCard('zone_pct_bachelors', pct));
+  dash.draw('cZIncSub', (el) => { const s = sel(); if (!s) { el.textContent = '—'; return; }
+    if (s.zone_median_income == null) { el.textContent = 'No attendance zone'; return; }
+    sub(el, ['Median ' + lvl(s) + ' zone: '].concat(medPart(s, 'zone_median_income', window.MX.fmtMoney)).concat(s.zip_median_income != null ? [' · ZIP: ', {t: window.MX.fmtMoney(s.zip_median_income), src: 'schools', f: 'zip_median_income', w: W(s)}] : [])); });
+  dash.draw('cZBaSub', (el) => { const s = sel(); if (!s) { el.textContent = '—'; return; }
+    if (s.zone_pct_bachelors == null) { el.textContent = 'Adults 25 and older'; return; }
+    sub(el, ['Adults 25+ · median ' + lvl(s) + ' zone: '].concat(medPart(s, 'zone_pct_bachelors', pct)).concat(s.zip_pct_bachelors != null ? [' · ZIP: ', {t: pct(s.zip_pct_bachelors), src: 'schools', f: 'zip_pct_bachelors', w: W(s)}] : [])); });
+  dash.draw('zoneNote', (el) => { const s = sel(); el.textContent = s && s.zone_note ? s.zone_note : ''; });
+  dash.draw('cEl', mxCard('pct_el', pct));
+  dash.draw('cElSub', (el) => { const s = sel(); if (!s || s.pct_el == null) { el.textContent = s ? 'Not reported' : '—'; return; }
+    sub(el, (s.el_count != null ? [{t: String(Math.round(s.el_count)), src: 'schools', f: 'el_count', w: W(s)}, ' students · '] : []).concat(['median ' + lvl(s) + ' school: ']).concat(medPart(s, 'pct_el', pct))); });
+  dash.draw('cAbs', mxCard('chronic_abs', pct));
+  dash.draw('cAbsSub', (el) => { const s = sel(); if (!s || s.chronic_abs == null) { el.textContent = s ? 'Not reported' : '—'; return; }
+    sub(el, ['Median ' + lvl(s) + ' school: '].concat(medPart(s, 'chronic_abs', pct)).concat(s.chronic_abs_prev != null ? [' · 2023-24: ', {t: pct(s.chronic_abs_prev), src: 'schools', f: 'chronic_abs_prev', w: W(s)}] : [])); });
+  dash.draw('cTex', mxCard('teacher_avg_exp', (v) => (Math.round(v * 10) / 10) + ' years'));
+  dash.draw('cTexSub', (el) => { const s = sel(); if (!s || s.teacher_avg_exp == null) { el.textContent = s ? 'Not reported' : '—'; return; }
+    sub(el, (s.pct_teachers_0_5 != null ? [{t: pct(s.pct_teachers_0_5), src: 'schools', f: 'pct_teachers_0_5', w: W(s)}, ' in their first 5 years · '] : []).concat(s.teacher_fte != null ? [{t: String(Math.round(s.teacher_fte)), src: 'schools', f: 'teacher_fte', w: W(s)}, ' teachers · median ' + lvl(s) + ' school: '] : ['Median ' + lvl(s) + ' school: ']).concat(medPart(s, 'teacher_avg_exp', (v) => v + ' yrs'))); });
+  dash.draw('cEnr', mxCard('enroll_2025', (v) => String(Math.round(v)) + ' students'));
+  dash.draw('cEnrSub', (el) => { const s = sel(); if (!s || s.enroll_2025 == null) { el.textContent = s ? 'Not reported' : '—'; return; }
+    sub(el, s.enroll_2021 != null ? ['2024-25 · was ', {t: String(Math.round(s.enroll_2021)), src: 'schools', f: 'enroll_2021', w: W(s)}, ' in 2020-21'] : ['2024-25']); });
+  dash.draw('cEnrSpark', (el) => { const s = sel(); el.replaceChildren(); if (!s) return;
+    const yrs = [2021, 2022, 2023, 2024, 2025]; const pts = yrs.map((y) => ({y, v: s['enroll_' + y]})).filter((d) => d.v != null);
+    if (pts.length < 2) return;
+    const Wd = 180, Hd = 28; const x = d3.scaleLinear([2021, 2025], [3, Wd - 3]); const ext = d3.extent(pts, (d) => d.v); const pad = Math.max(1, (ext[1] - ext[0]) * 0.15);
+    const y = d3.scaleLinear([ext[0] - pad, ext[1] + pad], [Hd - 3, 3]);
+    const svg = d3.select(el).append('svg').attr('class', 'mx-spark').attr('viewBox', '0 0 ' + Wd + ' ' + Hd).attr('role', 'img').attr('aria-label', 'Enrollment by year, 2020-21 to 2024-25');
+    svg.append('path').attr('d', d3.line().x((d) => x(d.y)).y((d) => y(d.v))(pts)).style('fill', 'none').style('stroke', '#0f766e').style('stroke-width', 2);
+    svg.selectAll('circle').data(pts).join('circle').attr('cx', (d) => x(d.y)).attr('cy', (d) => y(d.v)).attr('r', 2.5).style('fill', '#0f766e')
+      .append('title').text((d) => (d.y - 1) + '-' + String(d.y).slice(2) + ': ' + Math.round(d.v) + ' students');
+  });
+})();

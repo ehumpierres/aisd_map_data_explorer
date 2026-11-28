@@ -22,12 +22,12 @@
     });
   });
   bind('mx-grade','grade',true); bind('mx-subject','subject'); bind('mx-measure','measure'); bind('mx-topn','topn');
-  bind('mx-compare','compare'); bind('mx-xvar','xvar'); bind('mx-zipvar','zipvar'); bind('mx-dotvar','dotvar');
+  bind('mx-compare','compare'); bind('mx-xvar','xvar'); bind('mx-zipvar','zipvar'); bind('mx-dotvar','dotvar'); bind('mx-geo','geo');
   dash.onData(() => {
     const p = dash.params();
     const setv = (id, v) => document.querySelectorAll('#' + id).forEach((el) => { if (document.activeElement !== el && v != null) el.value = String(v); });
     setv('mx-grade', p.grade); setv('mx-subject', p.subject); setv('mx-measure', p.measure); setv('mx-topn', p.topn);
-    setv('mx-compare', p.compare); setv('mx-xvar', p.xvar); setv('mx-zipvar', p.zipvar); setv('mx-dotvar', p.dotvar);
+    setv('mx-compare', p.compare); setv('mx-xvar', p.xvar); setv('mx-zipvar', p.zipvar); setv('mx-dotvar', p.dotvar); setv('mx-geo', p.geo || 'zip');
   });
 })();
 

@@ -1,4 +1,4 @@
-window.MX.xLabel = {pct_low_income:'Share of low-income students (%)', zip_median_income:'ZIP median household income', zip_median_home_value_census:'ZIP median home value (Census)', zip_home_value_zillow:'ZIP typical home value (Zillow)'};
+window.MX.xLabel = Object.fromEntries(Object.entries(window.MX.XVARS).map(([k, v]) => [k, v.label]));
 dash.draw('scatterTitle', (el) => { const p = dash.params(); const sel = window.MX.school(p.school);
   el.textContent = p.subject + ' average percentile vs. ' + (window.MX.xLabel[p.xvar] || '') + ' · ' + (sel ? sel.level.toLowerCase() + ' schools' : '') + ' · ' + p.subgroup; });
 const mxStat = (stat, fmt) => (el) => {
@@ -19,14 +19,14 @@ dash.draw('scatterChart', (el) => {
   if (!d.length) { el.append('Not enough schools for this selection.'); return; }
   const on = !!p.analysis && qd.status === 'ok' && qd.data && qd.data.length;
   const seg = new Map(on ? qd.data.map((r) => [r.campus, r.segment]) : []);
-  const xv = p.xvar || 'pct_low_income'; const money = xv !== 'pct_low_income';
+  const xv = p.xvar || 'pct_low_income'; const money = MX.xv(xv).fmt === 'money';
   const W = el.clientWidth || 600, H = Math.min(480, Math.max(360, W*0.62)), m = {l: 44, r: 16, t: 16, b: 40};
   const svg = d3.select(el).append('svg').attr('viewBox', '0 0 ' + W + ' ' + H).attr('height', H).attr('role','img').attr('aria-label','Scatter of neighborhood measure against average school percentile with trend line');
   const xe = d3.extent(d, (r) => r.x); const pad = (xe[1] - xe[0])*0.04;
   const x = d3.scaleLinear([xe[0] - pad, xe[1] + pad], [m.l, W - m.r]), y = d3.scaleLinear([0, 100], [H - m.b, m.t]);
   if (on) {
     const mx = qd.data[0].x_median, my = qd.data[0].score_median;
-    const needRight = xv === 'pct_low_income';
+    const needRight = MX.xv(xv).need === 'up';
     const [L, R] = [x.range()[0], x.range()[1]];
     const boxes = [
       [needRight ? 'lagging' : 'support', L, x(mx), y(my), H - m.b], [needRight ? 'advantaged' : 'odds', L, x(mx), m.t, y(my)],
@@ -55,7 +55,7 @@ dash.draw('scatterChart', (el) => {
   svg.selectAll(null).data(sorted).join('circle').attr('cx', (r) => x(r.x)).attr('cy', (r) => y(r.avg_pct)).attr('r', (r) => r.campus === p.school ? 7.5 : 5.5)
     .style('fill', (r) => r.estimated ? 'var(--color-bg)' : colorOf(r))
     .style('stroke', (r) => r.campus === p.school ? 'var(--color-fg)' : (r.estimated ? colorOf(r) : 'none')).style('stroke-width', (r) => r.campus === p.school ? 2.5 : 2).style('cursor','pointer')
-    .on('mousemove', (ev, r) => tip.show(ev, [r.campus, (on ? MX.quadOf('nbhd', seg.get(r.campus)).name : (r.difference >= 0 ? 'Above trend' : 'Below trend')), MX.xLabel[xv] + ': ' + (money ? MX.fmtMoney(r.x) : r.x + '%') + (r.estimated ? ' (estimate)' : ''), 'Average percentile ' + r.avg_pct + ' · trend predicts ' + r.expected, (r.difference >= 0 ? '+' : '') + r.difference + ' vs. trend']))
+    .on('mousemove', (ev, r) => tip.show(ev, [r.campus, (on ? MX.quadOf('nbhd', seg.get(r.campus)).name : (r.difference >= 0 ? 'Above trend' : 'Below trend')), MX.xLabel[xv] + ': ' + MX.fmtX(xv, r.x) + (r.estimated ? ' (estimate)' : ''), 'Average percentile ' + r.avg_pct + ' · trend predicts ' + r.expected, (r.difference >= 0 ? '+' : '') + r.difference + ' vs. trend']))
     .on('mouseleave', () => tip.hide()).on('click', (ev, r) => MX.selectSchool(r.campus));
   const short = (c) => c.replace(' Elementary','').replace(' Middle School',' MS');
   const labelled = new Set([p.school]);

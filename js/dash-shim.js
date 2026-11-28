@@ -1,9 +1,9 @@
 // Minimal standalone stand-in for the dashboard runtime: loads local data files,
 // runs calculations and redraws every chart when a control changes.
 (function(){
-  const files = {scores: 'data/scores.csv', schools: 'data/schools.csv', zips: 'data/zips.json', norms: 'data/norms.csv'};
+  const files = {scores: 'data/scores.csv', schools: 'data/schools.csv', zips: 'data/zips.json', norms: 'data/norms.csv', zones: 'data/zones.json'};
   const loaded = {}; const calcs = {}; const draws = []; const listeners = [];
-  const defaults = {school:'Mathews Elementary', grade:4, subject:'Math', subgroup:'All Students', measure:'rit', topn:'10', compare:'similar', xvar:'pct_low_income', zipvar:'median_income', dotvar:'pct', analysis:true};
+  const defaults = {school:'Mathews Elementary', grade:4, subject:'Math', subgroup:'All Students', measure:'rit', topn:'10', compare:'similar', xvar:'pct_low_income', zipvar:'median_income', dotvar:'pct', geo:'zip', analysis:true};
   let params = Object.assign({}, defaults);
   let calcCache = {};
   const dash = window.dash = {
@@ -45,8 +45,8 @@
   document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.mx-tab')) setTimeout(schedule, 0); });
   const clean = (rows) => rows.map((r) => { const o = {}; for (const k in r) o[k] = r[k] === '' ? null : r[k]; return o; });
   window.addEventListener('DOMContentLoaded', () => {
-    Promise.all([d3.csv(files.scores), d3.csv(files.schools), d3.json(files.zips), d3.csv(files.norms)]).then(([s, sc, z, nm]) => {
-      loaded.scores = clean(s); loaded.schools = clean(sc); loaded.zips = z; loaded.norms = clean(nm);
+    Promise.all([d3.csv(files.scores), d3.csv(files.schools), d3.json(files.zips), d3.csv(files.norms), d3.json(files.zones)]).then(([s, sc, z, nm, zn]) => {
+      loaded.scores = clean(s); loaded.schools = clean(sc); loaded.zips = z; loaded.norms = clean(nm); loaded.zones = zn;
       ready = true; runAll();
     }).catch((e) => { console.error(e); document.body.insertAdjacentHTML('afterbegin', '<p style="color:#c0392b;padding:16px">The data failed to load.</p>'); });
   });

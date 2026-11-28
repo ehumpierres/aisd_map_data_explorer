@@ -8,6 +8,23 @@
   const MX = window.MX;
   MX.fmtMoney = fmtMoney;
   MX.measureLabel = {rit:'Average RIT score', pct:'School percentile', growth_pct:'Growth percentile', gain:'RIT points gained'};
+  MX.NUMERIC_EXTRA = ['zip_pct_bachelors','zone_median_income','zone_median_home_value','zone_pct_bachelors','enroll_2021','enroll_2022','enroll_2023','enroll_2024','enroll_2025',
+    'pct_el','el_count','chronic_abs','attendance_rate','chronic_abs_prev','teacher_fte','teacher_avg_exp','teacher_avg_exp_district','pct_teachers_beginning','pct_teachers_0_5','students_per_teacher'];
+  // Measures the scores can be compared with. need: 'up' means a higher value usually means more need.
+  MX.XVARS = {
+    pct_low_income: {label:'Share of low-income students (%)', short:'share of low-income students', fmt:'pct', need:'up', src:'school'},
+    pct_el: {label:'Share of English learners (%)', short:'share of English learners', fmt:'pct', need:'up', src:'school'},
+    chronic_abs: {label:'Chronic absenteeism, 2024-25 (%)', short:'chronic absenteeism rate', fmt:'pct', need:'up', src:'school'},
+    zone_median_income: {label:'Attendance zone median household income', short:'attendance-zone household income', fmt:'money', need:'down', src:'zone'},
+    zone_median_home_value: {label:'Attendance zone median home value', short:'attendance-zone home value', fmt:'money', need:'down', src:'zone'},
+    zone_pct_bachelors: {label:'Attendance zone adults with a bachelor\'s degree (%)', short:'attendance-zone share of adults with a bachelor\'s degree', fmt:'pct', need:'down', src:'zone'},
+    zip_median_income: {label:'ZIP median household income', short:'ZIP household income', fmt:'money', need:'down', src:'zip'},
+    zip_median_home_value_census: {label:'ZIP median home value (Census)', short:'ZIP home value (Census)', fmt:'money', need:'down', src:'zip'},
+    zip_home_value_zillow: {label:'ZIP typical home value (Zillow)', short:'ZIP home value (Zillow)', fmt:'money', need:'down', src:'zip'},
+    zip_pct_bachelors: {label:'ZIP adults with a bachelor\'s degree (%)', short:'ZIP share of adults with a bachelor\'s degree', fmt:'pct', need:'down', src:'zip'}
+  };
+  MX.xv = (k) => MX.XVARS[k] || MX.XVARS.pct_low_income;
+  MX.fmtX = (k, v) => v == null || isNaN(v) ? '–' : (MX.xv(k).fmt === 'money' ? fmtMoney(v) : (Math.round(v * 10) / 10) + '%');
   MX.levelOfGrade = (g) => (+g >= 6 ? 'Middle' : 'Elementary');
 
   MX.rows = function(){
@@ -28,6 +45,7 @@
       MX._sc = s.data.map((r) => ({...r, lat:+r.lat, lon:+r.lon, pct_low_income:num(r.pct_low_income), zip_median_income:num(r.zip_median_income),
         zip_median_home_value_census:num(r.zip_median_home_value_census), zip_home_value_zillow:num(r.zip_home_value_zillow), enrollment:num(r.enrollment),
         estimated: String(r.low_income_source||'').startsWith('Estimate')}));
+      MX.NUMERIC_EXTRA.forEach((k) => MX._sc.forEach((r) => { r[k] = num(r[k]); }));
       MX._scBy = new Map(MX._sc.map((r) => [r.campus, r]));
     }
     return MX._sc;

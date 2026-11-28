@@ -8,7 +8,7 @@ window.MX.QUAD = {
     {id:'widening', name:'Behind, slower growth', color:'#c0392b', def:'Started below the national middle and grew less than typical. The gap is widening for these students.'}
   ],
   nbhd: [
-    {id:'odds', name:'Beating the odds', color:'#2e8b57', def:'Higher-need student body (more low-income students, or a lower-income ZIP than the median school) and scores above the median school.'},
+    {id:'odds', name:'Beating the odds', color:'#2e8b57', def:'Higher-need student body (on the chosen measure, compared with the median school) and scores above the median school.'},
     {id:'advantaged', name:'Lower need, higher scores', color:'#2563eb', def:'Lower-need student body and scores above the median school. The pattern demographics alone would predict.'},
     {id:'lagging', name:'Lower need, lower scores', color:'#d97706', def:'Lower-need student body but scores below the median school. Below what demographics alone would predict.'},
     {id:'support', name:'Higher need, lower scores', color:'#c0392b', def:'Higher-need student body and scores below the median school. The pattern demographics predict, and where extra support matters most.'}
@@ -36,11 +36,11 @@ dash.calc('growthQuad', {
 dash.calc('nbhdQuad', {
   inputs: ['trend'],
   title: 'Neighborhood quadrants',
-  description: 'Each school placed by the chosen neighborhood measure (split at its median across these schools; higher need means more low-income students or a lower ZIP income or home value) and its average percentile (split at the median).',
+  description: 'Each school placed by the chosen comparison measure (split at its median across these schools; higher need means more low-income students, English learners or chronic absence, or a lower neighborhood income, home value or share of adults with a bachelor\'s degree) and its average percentile (split at the median).',
   fn: (trend) => {
     if (!trend.length) return [];
     const p = dash.params();
-    const needUp = (p.xvar || 'pct_low_income') === 'pct_low_income';
+    const needUp = window.MX.xv(p.xvar || 'pct_low_income').need === 'up';
     const med = (a) => { const s = a.slice().sort((x, y) => x - y); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
     const mx = med(trend.map((r) => r.x)), my = med(trend.map((r) => r.avg_pct));
     return trend.map((r) => {
@@ -95,7 +95,8 @@ dash.draw('chips', (el) => {
     compare: () => ['Compared with', {similar:'5 schools with similar low-income share', top5:'Top 5 by average percentile', top10:'Top 10 by average percentile', none:'District median only'}[p.compare] || ''],
     xvar: () => ['Across', (MX.xLabel || {})[p.xvar] || ''],
     yavg: () => ['Up', 'Average school percentile across grades'],
-    zipvar: () => ['ZIP shading', {median_income:'Median household income', median_home_value_census:'Median home value (Census)', home_value_zillow:'Typical home value (Zillow)', none:'None'}[p.zipvar] || ''],
+    geo: () => ['Areas', p.geo === 'zone' ? 'Attendance zones (' + ((MX.school(p.school) || {}).level === 'Middle' ? 'middle' : 'elementary') + ' schools, 2026-27)' : 'ZIP codes'],
+    zipvar: () => ['Shading', p.zipvar === 'none' ? 'None' : (p.geo === 'zone' && p.zipvar === 'home_value_zillow' ? 'None (Zillow is by ZIP only)' : (MX.SHADE || {})[p.zipvar] || '')],
     dotvar: () => ['Dot color', p.analysis ? 'Neighborhood group (Analysis)' : ({pct:'School percentile', growth_pct:'Growth percentile', avg:'Average percentile', low:'Low-income share'}[p.dotvar] || '')],
     analysis: () => p.analysis ? ['View', 'Analysis on'] : null
   };
@@ -149,15 +150,17 @@ dash.draw('legend', (el) => {
     add('Hollow dot: estimated low-income share', {ring: 'var(--cds-chart-muted)'}); add('Trend line', {line: 'var(--cds-chart-reference)', dash: true});
   }
   if (kind === 'map') {
-    const z = {median_income:'ZIP median household income', median_home_value_census:'ZIP median home value (Census)', home_value_zillow:'ZIP typical home value (Zillow)'}[p.zipvar];
-    if (z) add(z + ': lighter is lower, darker is higher', {fill: 'linear-gradient(90deg,#eef3ee,#3d7a52)', wide: true});
+    const zone = p.geo === 'zone';
+    const zn = (MX.SHADE || {})[p.zipvar];
+    if (zn && !(zone && p.zipvar === 'home_value_zillow')) add((zone ? 'Attendance zone ' : 'ZIP ') + zn + ': lighter is lower, darker is higher', {fill: 'linear-gradient(90deg,#eef3ee,#3d7a52)', wide: true});
+    else if (zone && p.zipvar === 'home_value_zillow') add('No shading: Zillow values exist only by ZIP code', {none: true});
     if (on) { quads('nbhd'); add('Gray: other school level, not grouped', {fill: '#bbb', dot: true}); }
     else {
       const dv = {pct:'School percentile', growth_pct:'Growth percentile', avg:'Average percentile across grades', low:'Share of low-income students'}[p.dotvar] || 'School percentile';
       add('Dots: ' + dv + (p.dotvar === 'low' ? ', darker orange is higher' : ', red is low, blue is high'), {fill: p.dotvar === 'low' ? 'linear-gradient(90deg,#fde7c8,#c2410c)' : 'linear-gradient(90deg,#c0392b,#f3f3f3,#2563eb)', wide: true});
       add('Gray: no result for this selection', {fill: '#bbb', dot: true});
     }
-    add('Larger dots: middle schools', {none: true});
+    if (p.geo !== 'zone') add('Larger dots: middle schools', {none: true}); else add('Showing ' + ((MX.school(p.school) || {}).level === 'Middle' ? 'middle' : 'elementary') + ' schools and their zones (follows the selected school)', {none: true});
   }
 });
 
@@ -262,16 +265,16 @@ dash.draw('explain', (el) => {
   if (kind === 'nbhd' || kind === 'map') {
     const g = dash.data('nbhdQuad'); if (g.status !== 'ok' || !g.data.length) return;
     const xv = p.xvar || 'pct_low_income'; const r0 = g.data[0];
-    const money = xv !== 'pct_low_income';
+    const X = MX.xv(xv); const money = X.fmt === 'money';
     const fmtX = (v) => money ? MX.fmtMoney(v) : Math.round(v) + '%';
-    const xName = {pct_low_income:'share of low-income students', zip_median_income:'ZIP household income', zip_median_home_value_census:'ZIP home value (Census)', zip_home_value_zillow:'ZIP home value (Zillow)'}[xv];
-    para('Schools are split into four groups by two lines: the median ' + xName + ' (', num(fmtX(r0.x_median)), ') and the median average percentile (', num(String(r0.score_median)), '). "Higher need" means ' + (money ? 'a lower ZIP income or home value' : 'a larger share of low-income students') + ' than the middle school.');
+    const xName = X.short;
+    para('Schools are split into four groups by two lines: the median ' + xName + ' (', num(fmtX(r0.x_median)), ') and the median average percentile (', num(String(r0.score_median)), '). "Higher need" means a ' + (X.need === 'up' ? 'higher ' : 'lower ') + xName + ' than the median school.');
     para('Beating the odds: higher need but above-median scores. These schools do better than their demographics predict and may be worth a closer look. Higher need, lower scores: the expected pattern, where extra support matters most. Lower need, higher scores: also expected. Lower need, lower scores: scoring below what demographics alone would predict.');
     para('Count by group: ' + counts(g.data, 'nbhd') + ' schools.');
     const me = g.data.find((r) => r.campus === school);
     if (me) { const q = MX.quadOf('nbhd', me.segment); para(school + ' is in "' + q.name + '", ', num(sign(me.difference), 'nbhdQuad', 'difference', 'campus=' + encodeURIComponent(school)), ' percentile points from the trend line' + (me.estimated ? ' (its low-income share is an estimate)' : '') + '.'); }
     if (kind === 'map') para('On the map, look for clusters: groups of the same color in one part of town usually reflect neighborhood income more than school practice. A green dot surrounded by red ones is a school beating the odds in its own area.');
-    para('These groups describe patterns, not causes. ' + (money ? 'ZIP codes are a rough stand-in for who attends a school, so the low-income share gives a more reliable picture.' : 'Schools marked as estimates use 2023 federal lunch data.'));
+    para('These groups describe patterns, not causes. ' + (X.src === 'zip' ? 'ZIP codes are a rough stand-in for who attends a school; attendance-zone measures fit better, and the low-income share is more direct still.' : (X.src === 'zone' ? 'Attendance-zone figures describe the neighborhood a school is assigned, not the students who actually enroll (transfers and choice programs change that mix), and they are estimated by blending Census block groups that overlap each zone.' : (xv === 'pct_low_income' ? 'Schools marked as estimates use 2023 federal lunch data.' : 'School figures come from the Texas Education Agency\'s 2024-25 reports.'))));
   }
   if (!parts.length) return;
   el.append(head, ...parts);
