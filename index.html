@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Austin ISD Fall 2026 MAP Explorer</title>
+<meta name="description" content="Compare Austin ISD elementary and middle schools on fall 2026 NWEA MAP scores, growth, and neighborhood context.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--color-fg:#16181d;--color-fg-muted:#5f6673;--color-bg:#ffffff;--color-panel:#ffffff;--color-border-line:#e3e6eb;--color-ok:#2e8b57;--color-warn:#c2410c;--color-bad:#c0392b;
+--font-anthropic-sans:Inter,"Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif;
+--cds-font-size-caption:12.5px;--cds-font-size-body:15px;--cds-font-size-heading:19px;--cds-font-size-title:28px;--cds-font-weight-medium:600;
+--cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:14px;--cds-gap-lg:22px;--cds-pad-sm:8px;--cds-pad-md:12px;--cds-pad-lg:18px;--cds-radius:10px;
+--cds-chart-muted:#b8c0cc;--cds-chart-grid:#eceff3;--cds-chart-axis:#c9ced6;--cds-chart-reference:#7b8594;--cds-text-secondary:#5f6673;
+--cds-surface-popover:#ffffff;--cds-border:#dfe3e8;--cds-shadow-popover:0 6px 20px rgba(0,0,0,.14)}
+[hidden]{display:none !important}
+html,body{margin:0;background:#f3f5f8}
+body{font-family:var(--font-anthropic-sans);color:var(--color-fg)}
+#dash-root{max-width:1180px;margin:0 auto;padding:24px 18px 48px}
+.mx a{color:#1d4ed8}
+.dash-select{font:inherit;padding:8px 10px;border:1px solid var(--color-border-line);border-radius:8px;background:#fff;color:var(--color-fg)}
+.mx-panel,.mx-card,.mx-tab{background:#fff}
+.mx-seg,.mx-gap,.mx-chip,.mx-heat td.empty{background:#f3f5f8}
+
+
+.mx{font-family:var(--font-anthropic-sans);color:var(--color-fg);display:flex;flex-direction:column;gap:var(--cds-gap-lg)}
+.mx h2,.mx h3{font-family:var(--font-anthropic-sans)}
+.mx h2{font-size:var(--cds-font-size-heading);font-weight:700;margin:0}
+.mx h3{font-size:var(--cds-font-size-body);font-weight:700;margin:0}
+.mx p{margin:0}
+.mx-sub{color:var(--color-fg-muted)}
+.mx-muted{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);line-height:1.45}
+.mx-hero{border-radius:14px;padding:28px 28px 24px;background:linear-gradient(120deg,#1e3a8a 0%,#1d4ed8 45%,#0e7490 100%);color:#fff;display:flex;flex-direction:column;gap:10px}
+.mx-hero h1{font-family:var(--font-anthropic-sans);font-weight:800;font-size:clamp(1.6rem,3.2vw,2.4rem);line-height:1.1;letter-spacing:-0.01em;margin:0;color:#fff}
+.mx-hero p{font-size:clamp(1rem,1.5vw,1.15rem);line-height:1.45;color:rgba(255,255,255,.92);max-width:62em}
+.mx-hero .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.mx-hero .pills span{background:rgba(255,255,255,.16);border-radius:999px;padding:4px 12px;font-size:var(--cds-font-size-caption);font-weight:600;color:#fff}
+.mx-caution{border-radius:12px;background:rgba(217,119,6,.10);padding:12px 18px}
+.mx-caution summary{cursor:pointer;font-weight:700;color:var(--color-fg);list-style:revert}
+.mx-caution ul{margin:10px 0 2px;padding-left:1.2em}
+.mx-caution li{margin:4px 0;line-height:1.45}
+.mx-step{display:flex;flex-direction:column;gap:10px}
+.mx-step-title{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.mx-step-num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#1d4ed8;color:#fff;font-weight:700;font-size:var(--cds-font-size-caption);flex:0 0 auto;align-self:center}
+.mx-controls{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);align-items:flex-end}
+.mx-ctl{display:flex;flex-direction:column;gap:4px;min-width:140px;flex:1 1 140px;max-width:320px}
+.mx-ctl label{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);font-weight:600}
+.mx-ctl select{width:100%}
+.mx-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.mx-tab{font:inherit;font-weight:600;border:none;background:var(--color-panel);color:var(--color-fg);border-radius:999px;padding:8px 16px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.mx-tab[aria-selected="true"]{background:#1d4ed8;color:#fff}
+.mx-sec{display:flex;flex-direction:column;gap:var(--cds-gap-lg)}
+.mx-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:var(--cds-gap-md)}
+.mx-card{background:var(--color-panel);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:4px;box-shadow:0 1px 3px rgba(0,0,0,.08);border-top:4px solid var(--accent,#1d4ed8)}
+.mx-card .mx-big{font-family:var(--font-anthropic-sans);font-weight:800;font-size:2rem;line-height:1.1;font-variant-numeric:tabular-nums;min-height:1.1em;color:var(--accent,var(--color-fg))}
+.mx-panel{background:var(--color-panel);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.mx-phead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.mx-prof{border-radius:14px;padding:22px 24px;background:linear-gradient(120deg,rgba(29,78,216,.10),rgba(14,116,144,.10));display:flex;flex-direction:column;gap:8px}
+.mx-prof h2{font-size:clamp(1.4rem,2.6vw,2rem);font-weight:800;letter-spacing:-0.01em}
+.mx-badges{display:flex;flex-wrap:wrap;gap:8px}
+.mx-badge{background:var(--color-panel);border-radius:999px;padding:4px 12px;font-size:var(--cds-font-size-caption);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.mx-chart{position:relative;width:100%;min-height:220px}
+.mx-chart svg{display:block;width:100%;overflow:visible}
+.mx-chart text{font-size:var(--cds-font-size-caption);fill:var(--cds-text-secondary);font-family:var(--font-anthropic-sans)}
+.mx-chart .axis text{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption)}
+.mx-chart .axis path,.mx-chart .axis line{stroke:var(--cds-chart-axis)}
+.mx-chart .grid line{stroke:var(--cds-chart-grid)}
+.mx-chart .grid path{display:none}
+.mx-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:8px;padding:8px 10px;font-size:var(--cds-font-size-caption);color:var(--color-fg);max-width:260px;z-index:5;line-height:1.4}
+.mx-tip b{font-weight:700}
+.mx-heat{width:100%;border-collapse:separate;border-spacing:6px;font-variant-numeric:tabular-nums}
+.mx-heat th{font-weight:700;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);text-align:center}
+.mx-heat th.rowh{text-align:left;font-size:var(--cds-font-size-body);color:var(--color-fg)}
+.mx-heat td{text-align:center;border-radius:10px;padding:12px 4px;min-width:60px;transition:transform .15s}
+.mx-heat td.sel{outline:3px solid var(--color-fg);outline-offset:-3px}
+.mx-heat td.empty{color:var(--color-fg-muted);background:var(--color-bg)}
+.mx-heat td .v{font-size:1.5rem;font-weight:800;display:block}
+.mx-heat td .r{font-size:var(--cds-font-size-caption);opacity:.9;display:block}
+.mx-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.mx-legend span.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.mx-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-variant-numeric:tabular-nums}
+.mx-list li{display:flex;justify-content:space-between;gap:var(--cds-gap-md);border-bottom:1px solid var(--color-border-line);padding-bottom:4px}
+.mx-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--cds-gap-lg)}
+.mx-about li{margin:6px 0}
+.mx-chips{display:flex;flex-wrap:wrap;gap:6px}
+.mx-chip{display:inline-flex;gap:6px;align-items:baseline;background:var(--color-bg);border-radius:999px;padding:3px 10px;font-size:var(--cds-font-size-caption)}
+.mx-chip .k{color:var(--color-fg-muted)}
+.mx-chip.on{background:#1d4ed8;color:#fff}
+.mx-chip.on .k{color:rgba(255,255,255,.8)}
+.mx-analysis-btn{font:inherit;font-weight:700;border:2px solid #1d4ed8;background:transparent;color:#1d4ed8;border-radius:999px;padding:6px 14px;cursor:pointer;white-space:nowrap}
+.mx-analysis-btn::before{content:'\25CB  '}
+.mx-analysis-btn[aria-pressed="true"]{background:#1d4ed8;color:#fff}
+.mx-analysis-btn[aria-pressed="true"]::before{content:'\25CF  '}
+.mx-seg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--cds-gap-md)}
+.mx-seg{border-radius:10px;border-top:5px solid;padding:12px 14px;display:flex;flex-direction:column;gap:6px;background:var(--color-bg)}
+.mx-seg h3 .sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.mx-seg-list{max-height:260px;overflow-y:auto}
+.mx-explain{background:rgba(29,78,216,.07);border-left:4px solid #1d4ed8;border-radius:10px;padding:12px 16px;display:flex;flex-direction:column;gap:8px;line-height:1.55;font-size:var(--cds-font-size-body)}
+.mx-explain:empty{display:none}
+.mx-explain h4{margin:0;font-size:var(--cds-font-size-body);font-weight:800;color:#1d4ed8}
+.mx-explain h4::before{content:'\24D8  '}
+.mx-explain p{margin:0}
+.mx-analysis-btn .on{display:none}
+.mx-analysis-btn[aria-pressed="true"] .on{display:inline}
+.mx-analysis-btn[aria-pressed="true"] .off{display:none}
+.mx-insight-head{font-weight:700}
+.mx-gap-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.mx-gap{background:var(--color-bg);border-radius:8px;border-top:4px solid;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+.mx-gap strong{font-size:1.3rem;font-weight:800;font-variant-numeric:tabular-nums}
+
+</style>
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="js/dash-shim.js"></script>
+</head>
+<body>
+<div id="dash-root">
+<div class="mx">
+  <header class="mx-hero" id="top">
+    <h1>Austin ISD Fall 2026 MAP Explorer</h1>
+    <p>Compare 88 AISD elementary and middle schools on fall 2026 NWEA MAP scores, by grade, subject and student group, alongside each school's share of low-income students and neighborhood income and home values.</p>
+    <div class="pills"><span>88 schools</span><span>Grades 1 to 8</span><span>Math, reading, science</span><span>Fall 2026 NWEA MAP</span></div>
+  </header>
+
+  <details class="mx-caution" id="cautions">
+    <summary>&#9888; Read this before comparing schools</summary>
+    <ul>
+      <li><b>Scores track demographics closely.</b> A school's share of low-income students explains most of the difference in average scores between schools (see the Neighborhood view). A high or low score says as much about who attends as about teaching.</li>
+      <li><b>Growth is the fairer measure of a school's impact.</b> It compares how much the same students improved over the year with students nationally who started at the same level.</li>
+      <li><b>School percentiles compare school averages with other schools nationally,</b> not individual students. A school at the 90th percentile has a higher average than about 90% of schools.</li>
+      <li><b>Each grade is a different group of children.</b> A dip in one grade is not a drop over time. Groups of 30 to 60 students move several points from year to year by chance.</li>
+      <li><b>Grade 7 and 8 math leaves out many accelerated students,</b> who do not take this test, so it is not comparable across middle schools.</li>
+      <li><b>ZIP codes are a rough proxy</b> for a school's families: attendance zones cross ZIP lines. The school's own low-income share is more reliable.</li>
+    </ul>
+  </details>
+
+  <div class="mx-step" id="step-select">
+    <div class="mx-step-title"><span class="mx-step-num">1</span><h2>Choose what to analyze</h2><span class="mx-muted">These choices apply to every view below.</span></div>
+    <div class="mx-controls" id="controls">
+      <div class="mx-ctl" style="max-width:360px;flex-basis:260px"><label for="mx-school">School</label><select id="mx-school" class="dash-select" data-draw="schoolSel" data-source="schools" aria-label="School"></select></div>
+      <div class="mx-ctl"><label for="mx-grade">Grade</label>
+        <select id="mx-grade" class="dash-select" aria-label="Grade">
+          <option value="1">Grade 1</option><option value="2">Grade 2</option><option value="3">Grade 3</option><option value="4">Grade 4</option><option value="5">Grade 5</option><option value="6">Grade 6</option><option value="7">Grade 7</option><option value="8">Grade 8</option>
+        </select></div>
+      <div class="mx-ctl"><label for="mx-subject">Subject</label>
+        <select id="mx-subject" class="dash-select" aria-label="Subject">
+          <option value="Math">Math</option><option value="Reading">Reading</option><option value="Science">Science (middle school)</option>
+        </select></div>
+      <div class="mx-ctl" style="flex-basis:200px"><label for="mx-subgroup">Student group</label><select id="mx-subgroup" class="dash-select" data-draw="subgroupSel" data-source="scores" aria-label="Student group"></select></div>
+      <div class="mx-ctl" style="flex:0 0 auto;min-width:0"><label>Quadrant and gap view</label><button class="mx-analysis-btn" type="button" aria-pressed="false"><span class="off">Show analysis</span><span class="on">Hide analysis</span></button></div>
+    </div>
+    <p class="mx-muted" id="analysis-hint">Turn on <b>Analysis</b> to color every chart by what it means: growth groups, neighborhood groups, and gaps against the AISD median, with an explanation of each group. The same button appears beside each chart.</p>
+  </div>
+
+  <div class="mx-step" id="step-view">
+    <div class="mx-step-title"><span class="mx-step-num">2</span><h2>Choose how to view it</h2></div>
+    <nav class="mx-tabs" id="tabs" role="tablist">
+      <button class="mx-tab" role="tab" data-tab="profile" aria-selected="true">School profile</button>
+      <button class="mx-tab" role="tab" data-tab="rankings" aria-selected="false">Rankings</button>
+      <button class="mx-tab" role="tab" data-tab="curves" aria-selected="false">Grade by grade</button>
+      <button class="mx-tab" role="tab" data-tab="growth" aria-selected="false">Growth</button>
+      <button class="mx-tab" role="tab" data-tab="neighborhood" aria-selected="false">Neighborhood</button>
+      <button class="mx-tab" role="tab" data-tab="map" aria-selected="false">Map</button>
+      <button class="mx-tab" role="tab" data-tab="about" aria-selected="false">About the data</button>
+    </nav>
+  </div>
+
+  <section class="mx-sec" id="profile">
+    <div class="mx-prof" id="profile-hero">
+      <h2 data-draw="profTitle">—</h2>
+      <p class="mx-sub" data-draw="profSub">—</p>
+      <div class="mx-badges" data-draw="profBadges"></div>
+    </div>
+    <div class="mx-cards" id="profile-cards">
+      <div class="mx-card" id="card-avg" style="--accent:#1d4ed8"><span class="mx-muted">Average school percentile across grades</span><span class="mx-big dash-skeleton" data-draw="cAvg"></span><span class="mx-muted" data-draw="cAvgRank">—</span></div>
+      <div class="mx-card" id="card-low" style="--accent:#c2410c"><span class="mx-muted">Low-income students</span><span class="mx-big dash-skeleton" data-draw="cLow"></span><span class="mx-muted" data-draw="cLowSrc">—</span></div>
+      <div class="mx-card" id="card-inc" style="--accent:#2e8b57"><span class="mx-muted">ZIP median household income</span><span class="mx-big dash-skeleton" data-draw="cInc"></span><span class="mx-muted">Census ACS 2020-2024</span></div>
+      <div class="mx-card" id="card-home" style="--accent:#7c3aed"><span class="mx-muted">ZIP median home value</span><span class="mx-big dash-skeleton" data-draw="cHome"></span><span class="mx-muted">Census ACS 2020-2024, owner-occupied</span></div>
+      <div class="mx-card" id="card-zillow" style="--accent:#0e7490"><span class="mx-muted">ZIP typical home value</span><span class="mx-big dash-skeleton" data-draw="cZil"></span><span class="mx-muted">Zillow Home Value Index, Oct 2026</span></div>
+    </div>
+    <p class="mx-muted mx-zipnote" id="zip-note" data-draw="zipNote" data-source="schools"></p>
+    <div class="mx-panel" id="profile-heat">
+      <div class="mx-phead"><h3>Percentile and rank by grade and subject</h3><button class="mx-analysis-btn" type="button" aria-pressed="false"><span class="off">Show analysis</span><span class="on">Hide analysis</span></button></div>
+      <div class="mx-chips" data-draw="chips" data-keys="school,subgroup,analysis"></div>
+      <div class="mx-explain" data-draw="explain" data-kind="heat" data-source="medianGap"></div>
+      <div class="mx-legend" data-draw="legend" data-legend="heat"></div>
+      <p class="mx-muted">Each cell shows the fall 2026 school percentile and the school's rank among AISD schools for that grade and subject (ranked by average RIT score). With Analysis on, cells show the gap to the AISD median instead. The outlined cell is the selected grade and subject; click a cell to select it.</p>
+      <div style="overflow-x:auto" data-draw="heat" data-source="scores medianGap"></div>
+    </div>
+  </section>
+
+  <section class="mx-sec" id="rankings" hidden>
+    <div class="mx-controls">
+      <div class="mx-ctl"><label for="mx-measure">Measure</label>
+        <select id="mx-measure" class="dash-select" aria-label="Measure">
+          <option value="rit">Average RIT score</option><option value="pct">School percentile (national)</option><option value="growth_pct">Growth percentile (same students, 1 year)</option><option value="gain">RIT points gained in 1 year</option>
+        </select></div>
+      <div class="mx-ctl"><label for="mx-topn">Show</label>
+        <select id="mx-topn" class="dash-select" aria-label="How many schools">
+          <option value="5">Top 5 plus selected school</option><option value="10">Top 10 plus selected school</option><option value="20">Top 20 plus selected school</option><option value="all">All schools</option>
+        </select></div>
+    </div>
+    <div class="mx-panel" id="rank-panel">
+      <div class="mx-phead"><h3 data-draw="rankTitle">—</h3><button class="mx-analysis-btn" type="button" aria-pressed="false"><span class="off">Show analysis</span><span class="on">Hide analysis</span></button></div>
+      <div class="mx-chips" data-draw="chips" data-keys="school,level,grade,subject,subgroup,measure,topn,analysis"></div>
+      <div class="mx-explain" data-draw="explain" data-kind="rank" data-source="growthQuad"></div>
+      <div class="mx-legend" data-draw="legend" data-legend="rank"></div>
+      <p class="mx-muted">The selected school is highlighted. With Analysis on, each bar is colored by its growth group, so you can see whether high scorers are also growing. Click a bar to select that school.</p>
+      <div class="mx-chart" data-draw="rankChart" data-source="scores" style="min-height:260px"></div>
+    </div>
+    <div class="mx-panel mx-seg-panel" id="rank-segments" hidden>
+      <h3>What the growth groups mean</h3>
+      <p class="mx-muted">Every school with a growth result in this grade and subject, split at the 50th percentile on where students started and on growth.</p>
+      <div class="mx-seg-grid" data-draw="growthSegs" data-source="growthQuad"></div>
+    </div>
+  </section>
+
+  <section class="mx-sec" id="curves" hidden>
+    <div class="mx-controls">
+      <div class="mx-ctl" style="flex-basis:260px;max-width:380px"><label for="mx-compare">Compare with</label>
+        <select id="mx-compare" class="dash-select" aria-label="Compare with">
+          <option value="similar">5 schools with the most similar low-income share</option><option value="top5">Top 5 schools (average percentile)</option><option value="top10">Top 10 schools (average percentile)</option><option value="none">District median only</option>
+        </select></div>
+    </div>
+    <div class="mx-panel" id="curve-panel">
+      <div class="mx-phead"><h3>School percentile by grade, fall 2026</h3><button class="mx-analysis-btn" type="button" aria-pressed="false"><span class="off">Show analysis</span><span class="on">Hide analysis</span></button></div>
+      <div class="mx-chips" data-draw="chips" data-keys="school,subject,subgroup,compare,analysis"></div>
+      <div class="mx-explain" data-draw="explain" data-kind="curves" data-source="medianGap"></div>
+      <div class="mx-legend" data-draw="curveLegend"></div>
+      <div class="mx-legend" data-draw="legend" data-legend="curves"></div>
+      <p class="mx-muted">Each point is a different group of children, so this is a snapshot across grades, not one class over time. The dashed line is the AISD median. With Analysis on, the selected school's points show the gap to the median.</p>
+      <div data-draw="curveInsight" data-source="medianGap"></div>
+      <div class="mx-chart" data-draw="curveChart" data-source="scores schools" style="min-height:320px"></div>
+    </div>
+    <div class="mx-panel" id="cohort-panel">
+      <div class="mx-phead"><h3>Same students, one year apart</h3><button class="mx-analysis-btn" type="button" aria-pressed="false"><span class="off">Show analysis</span><span class="on">Hide analysis</span></button></div>
+      <div class="mx-chips" data-draw="chips" data-keys="school,subject,subgroup,analysis"></div>
+      <div class="mx-explain" data-draw="explain" data-kind="cohort" data-source="scores"></div>
+      <div class="mx-legend" data-draw="legend" data-legend="cohort"></div>
+      <p class="mx-muted">For each grade: where these students' average stood in fall 2025, in the previous grade (hollow dot), and where it stands in fall 2026 (solid dot). On the right is the growth percentile: 50 is typical growth for students who started at that level. With Analysis on, each grade is labeled with its growth group.</p>
+      <div class="mx-chart" data-draw="cohortChart" data-source="scores" style="min-height:200px"></div>
+    </div>
+  </section>
+
+  <section class="mx-sec" id="growth" hidden>
+    <div class="mx-panel" id="growth-panel">
+      <div class="mx-phead"><h3 data-draw="growthTitle">—</h3><button class="mx-analysis-btn" type="button" aria-pressed="false"><span class="off">Show analysis</span><span class="on">Hide analysis</span></button></div>
+      <div class="mx-chips" data-draw="chips" data-keys="level,grade,subject,subgroup,analysis"></div>
+      <div class="mx-explain" data-draw="explain" data-kind="growth" data-source="growthQuad"></div>
+      <div class="mx-legend" data-draw="legend" data-legend="growth"></div>
+      <p class="mx-muted">Across: where the students' average stood last fall (school percentile). Up: their growth percentile this year. Schools in the upper-left started below the national middle and grew faster than expected, which means they are closing the gap. Click a dot to select that school.</p>
+      <div class="mx-chart" data-draw="growthChart" data-source="scores" style="min-height:380px"></div>
+    </div>
+    <div class="mx-panel mx-seg-panel" id="growth-segments" hidden>
+      <h3>What the four growth groups mean</h3>
+      <p class="mx-muted">Split at the 50th percentile on both axes. Each list shows where students started, where they are now, and their growth percentile. Click a school to select it.</p>
+      <div class="mx-seg-grid" data-draw="growthSegs" data-source="growthQuad"></div>
+    </div>
+    <div class="mx-two">
+      <div class="mx-panel" id="growth-top">
+        <h3>Top 20 by growth percentile in this grade and subject</h3>
+        <ol class="mx-list" data-draw="growthList" data-source="scores"></ol>
+      </div>
+      <div class="mx-panel" id="growth-closing">
+        <h3>Closing the gap: started below the 50th percentile, grew faster than typical (up to 20)</h3>
+        <ol class="mx-list" data-draw="closingList" data-source="scores"></ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-sec" id="neighborhood" hidden>
+    <div class="mx-controls">
+      <div class="mx-ctl" style="flex-basis:260px;max-width:380px"><label for="mx-xvar">Compare scores with</label>
+        <select id="mx-xvar" class="dash-select" aria-label="Neighborhood measure">
+          <option value="pct_low_income">Share of low-income students (school)</option><option value="zip_median_income">ZIP median household income (Census)</option><option value="zip_median_home_value_census">ZIP median home value (Census)</option><option value="zip_home_value_zillow">ZIP typical home value (Zillow)</option>
+        </select></div>
+    </div>
+    <div class="mx-cards" id="fit-cards">
+      <div class="mx-card" id="card-r" style="--accent:#1d4ed8"><span class="mx-muted">Correlation with average percentile</span><span class="mx-big dash-skeleton" data-draw="fitR"></span><span class="mx-muted">From -1 to 1; further from 0 means a tighter link</span></div>
+      <div class="mx-card" id="card-r2" style="--accent:#7c3aed"><span class="mx-muted">Share of differences explained</span><span class="mx-big dash-skeleton" data-draw="fitR2"></span><span class="mx-muted">R squared of a straight-line fit</span></div>
+      <div class="mx-card" id="card-diff" style="--accent:#2e8b57"><span class="mx-muted">Selected school vs. trend</span><span class="mx-big dash-skeleton" data-draw="fitSel"></span><span class="mx-muted">Percentile points above or below the line</span></div>
+    </div>
+    <div class="mx-panel" id="scatter-panel">
+      <div class="mx-phead"><h3 data-draw="scatterTitle">—</h3><button class="mx-analysis-btn" type="button" aria-pressed="false"><span class="off">Show analysis</span><span class="on">Hide analysis</span></button></div>
+      <div class="mx-chips" data-draw="chips" data-keys="level,xvar,yavg,subject,subgroup,analysis"></div>
+      <div class="mx-explain" data-draw="explain" data-kind="nbhd" data-source="nbhdQuad"></div>
+      <div class="mx-legend" data-draw="legend" data-legend="nbhd"></div>
+      <p class="mx-muted">Each dot is a school at the same level as the selected school. The dashed line is the straight-line trend. Schools above it score higher than the neighborhood measure alone would predict. Hollow dots use an estimated low-income share. Correlation is not causation: many things besides a school's teaching differ between neighborhoods.</p>
+      <div class="mx-chart" data-draw="scatterChart" data-source="trend fitStats nbhdQuad" style="min-height:380px"></div>
+    </div>
+    <div class="mx-panel mx-seg-panel" id="nbhd-segments" hidden>
+      <h3>What the four neighborhood groups mean</h3>
+      <p class="mx-muted">Split at the median of each axis across these schools. Higher need means more low-income students, or a lower ZIP income or home value. Each list shows the average percentile across grades. Click a school to select it.</p>
+      <div class="mx-seg-grid" data-draw="nbhdSegs" data-source="nbhdQuad"></div>
+    </div>
+    <div class="mx-panel" id="above-trend">
+      <h3>Top 20 furthest above the trend line</h3>
+      <p class="mx-muted">Schools scoring most above what the trend line predicts for their neighborhood measure.</p>
+      <ol class="mx-list" data-draw="aboveList" data-source="trend"></ol>
+    </div>
+  </section>
+
+  <section class="mx-sec" id="map" hidden>
+    <div class="mx-controls">
+      <div class="mx-ctl" style="flex-basis:240px;max-width:360px"><label for="mx-zipvar">Shade ZIP codes by</label>
+        <select id="mx-zipvar" class="dash-select" aria-label="Shade ZIP codes by">
+          <option value="median_income">Median household income (Census)</option><option value="median_home_value_census">Median home value (Census)</option><option value="home_value_zillow">Typical home value (Zillow)</option><option value="none">No shading</option>
+        </select></div>
+      <div class="mx-ctl" style="flex-basis:240px;max-width:360px"><label for="mx-dotvar">Color schools by</label>
+        <select id="mx-dotvar" class="dash-select" aria-label="Color schools by">
+          <option value="pct">School percentile, selected grade and subject</option><option value="growth_pct">Growth percentile, selected grade and subject</option><option value="avg">Average percentile across grades</option><option value="low">Share of low-income students</option>
+        </select></div>
+    </div>
+    <div class="mx-panel" id="map-panel">
+      <div class="mx-phead"><h3>Schools on the map</h3><button class="mx-analysis-btn" type="button" aria-pressed="false"><span class="off">Show analysis</span><span class="on">Hide analysis</span></button></div>
+      <div class="mx-chips" data-draw="chips" data-keys="grade,subject,subgroup,zipvar,dotvar,analysis"></div>
+      <div class="mx-explain" data-draw="explain" data-kind="map" data-source="nbhdQuad"></div>
+      <div class="mx-legend" data-draw="legend" data-legend="map"></div>
+      <p class="mx-muted">ZIP codes are shaded across Austin, including those without an AISD school; ZIP boundaries do not match school attendance zones, so treat the shading as rough neighborhood context. With Analysis on, schools at the selected school's level are colored by neighborhood group (using the measure chosen in the Neighborhood view). Click a school to select it.</p>
+      <div class="mx-chart" data-draw="mapChart" data-source="schools zips scores schoolAvg nbhdQuad" style="min-height:420px"></div>
+    </div>
+    <div class="mx-panel mx-seg-panel" id="map-segments" hidden>
+      <h3>What the neighborhood groups mean</h3>
+      <div class="mx-seg-grid" data-draw="nbhdSegs" data-source="nbhdQuad"></div>
+    </div>
+  </section>
+
+  <section class="mx-sec mx-about" id="about" hidden>
+    <div class="mx-panel">
+      <h3>What the measures mean</h3>
+      <ul>
+        <li><b>RIT score:</b> NWEA's scale score. It rises as students grow, so compare RIT only within the same grade and subject.</li>
+        <li><b>School percentile:</b> where the school's average RIT falls among school averages nationally, for the same grade and time of year. It is not an individual student percentile.</li>
+        <li><b>Growth percentile:</b> how much the same students grew from fall 2025 to fall 2026, compared with students nationally who started at the same score. 50 is typical.</li>
+        <li><b>RIT points gained:</b> the average change in RIT for the same students over the year. NWEA's expected gain is shown beside it in tooltips.</li>
+        <li><b>Average percentile across grades:</b> the simple average of a school's grade-level percentiles in one subject. Every grade counts equally.</li>
+        <li><b>Low-income students:</b> the share of students the state counts as economically disadvantaged (eligible for free or reduced-price meals or other public assistance).</li>
+        <li><b>Analysis groups:</b> growth groups split at the 50th percentile on starting point and on growth; neighborhood groups split at the median of the neighborhood measure and of the average percentile; gaps compare a school with the median of all AISD schools in that grade and subject.</li>
+      </ul>
+    </div>
+    <div class="mx-panel">
+      <h3>Sources</h3>
+      <ul>
+        <li>MAP scores: Austin ISD Fall 2026 MAP Summary on Tableau Public (NWEA fall 2025 to fall 2026 growth report, beginning of year 2026-27). Results for groups too small to report are withheld and left out here. Spanish reading is left out.</li>
+        <li>School locations: NCES Common Core of Data school directory (2023), via the Urban Institute Education Data API.</li>
+        <li>Low-income share: Texas Education Agency economically disadvantaged reports, 2025-26 (2024-25 where 2025-26 is withheld). For 23 schools TEA withholds the figure in both years, so the NCES 2023 free and reduced-price lunch share is used as an estimate (shown as hollow dots and marked as estimates). Where both sources report, they agree closely (correlation 0.99).</li>
+        <li>ZIP income and home values: U.S. Census American Community Survey 2020-2024 5-year estimates (tables B19013 and B25077), and the Zillow Home Value Index for October 2026.</li>
+        <li>Eight campuses in the source have only spring 2026 results and are not shown: Martin MS, Paredes MS, Oak Springs, Ridgetop, Sunset Valley, Widen, Winn Montessori and Uphaus Early Childhood Center.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer class="mx-panel" id="credits">
+    <h3>Data set</h3>
+    <p>Interested in the data set behind this explorer? <a href="https://docs.google.com/spreadsheets/d/13__B6QQC3xtKuz54Ze1EwJppNibfAxRDqZhZFSbNdFA/edit?usp=sharing" target="_blank" rel="noopener">Get it from this Google Sheet</a>.</p>
+    <p>The MAP scores are based on data collected and published by Kendall Pace in her <a href="https://public.tableau.com/app/profile/kendallpace/viz/AustinISDFall2026MAPSummary/Story1?publish=yes" target="_blank" rel="noopener">Austin ISD Fall 2026 MAP Summary on Tableau Public</a>. Thank you, Kendall, for doing the hard work of making this data set available to the community.</p>
+    <p class="mx-muted">Explorer by Ernesto Humpierres. Data collected by Kendall Pace.</p>
+  </footer>
+</div>
+
+<script src="js/core.js"></script>
+<script src="js/calcs.js"></script>
+<script src="js/analysis.js"></script>
+<script src="js/controls.js"></script>
+<script src="js/profile.js"></script>
+<script src="js/rankings.js"></script>
+<script src="js/curves.js"></script>
+<script src="js/growth.js"></script>
+<script src="js/neighborhood.js"></script>
+<script src="js/map.js"></script>
+</div>
+</body>
+</html>
