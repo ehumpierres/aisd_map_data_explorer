@@ -507,5 +507,15 @@ body{font-family:var(--font-anthropic-sans);color:var(--color-fg)}
 <script src="js/map.js"></script>
 <script src="js/distribution.js"></script>
 </div>
+<script data-goatcounter="https://aisd-map.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+// Count which views people open (as GoatCounter events)
+document.addEventListener('click', function (e) {
+  var t = e.target.closest && e.target.closest('.mx-tab, #map-explainer > summary, #cautions > summary');
+  if (!t || !window.goatcounter || !window.goatcounter.count) return;
+  var name = t.dataset && t.dataset.tab ? 'view-' + t.dataset.tab : (t.parentElement.id === 'map-explainer' ? 'open-map-explainer' : 'open-cautions');
+  window.goatcounter.count({path: name, title: name, event: true});
+});
+</script>
 </body>
 </html>
