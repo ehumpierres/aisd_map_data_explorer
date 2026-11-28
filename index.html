@@ -37,13 +37,21 @@ body{font-family:var(--font-anthropic-sans);color:var(--color-fg)}
 .mx-hero .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
 .mx-hero .pills span{background:rgba(255,255,255,.16);border-radius:999px;padding:4px 12px;font-size:var(--cds-font-size-caption);font-weight:600;color:#fff}
 .mx-caution{border-radius:12px;background:rgba(217,119,6,.10);padding:12px 18px}
-.mx-explainer{border-radius:12px;background:rgba(29,78,216,.08);padding:12px 18px}
-.mx-explainer summary{cursor:pointer;font-weight:700;color:var(--color-fg);list-style:revert}
-.mx-ex-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 28px;margin-top:6px}
-.mx-explainer h4{margin:14px 0 4px;font-size:var(--cds-font-size-body)}
-.mx-explainer p{margin:0 0 6px;line-height:1.5}
-.mx-explainer ul{margin:4px 0 6px;padding-left:1.2em}
-.mx-explainer li{margin:4px 0;line-height:1.45}
+.mx-explainer{border-radius:12px;background:rgba(29,78,216,.07);padding:12px 18px}
+.mx-explainer summary{cursor:pointer;color:var(--color-fg);list-style:revert;line-height:1.4}
+.mx-ex-title{font-weight:800;font-size:1.05em;color:#1d4ed8}
+.mx-ex-sub{color:var(--color-fg-muted);font-weight:400}
+.mx-ex-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media (max-width:700px){.mx-ex-grid{grid-template-columns:1fr}}
+.mx-ex-card{background:var(--color-panel);border-radius:10px;padding:14px 16px;border:1px solid rgba(29,78,216,.12)}
+.mx-ex-wide{grid-column:1/-1}
+.mx-ex-h{display:flex;align-items:center;gap:8px;font-weight:800;font-size:1.05em;color:var(--color-fg);margin:0 0 8px}
+.mx-ex-n{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#1d4ed8;color:#fff;font-size:12px;font-weight:700;flex:none}
+.mx-ex-p{margin:0 0 6px;line-height:1.5}
+.mx-ex-list{margin:0 !important;padding-left:1.25em !important;list-style:disc outside !important}
+.mx-ex-list li{display:list-item !important;list-style:disc outside !important;margin:6px 0;line-height:1.5}
+.mx-ex-list li::marker{color:#1d4ed8}
+.mx-ex-more{margin:12px 2px 2px;line-height:1.6}
 .mx-caution summary{cursor:pointer;font-weight:700;color:var(--color-fg);list-style:revert}
 .mx-caution ul{margin:10px 0 2px;padding-left:1.2em}
 .mx-caution li{margin:4px 0;line-height:1.45}
@@ -152,7 +160,7 @@ body{font-family:var(--font-anthropic-sans);color:var(--color-fg)}
   <details class="mx-caution" id="cautions">
     <summary>&#9888; Read this before comparing schools</summary>
     <ul>
-      <li><b>Scores track demographics closely.</b> A school's share of low-income students explains most of the difference in average scores between schools (see the Neighborhood view). A high or low score says as much about who attends as about teaching.</li>
+      <li><b>Scores track demographics closely.</b> A school's share of low-income students explains most of the difference in average scores between schools (see the Neighborhood view). Many things outside the classroom shape a school's average, so a score alone doesn't tell the full story of its teaching.</li>
       <li><b>Growth is the fairer measure of a school's impact.</b> It compares how much the same students improved over the year with students nationally who started at the same level.</li>
       <li><b>School percentiles compare school averages with other schools nationally,</b> not individual students. A school at the 90th percentile has a higher average than about 90% of schools.</li>
       <li><b>Each grade is a different group of children.</b> A dip in one grade is not a drop over time. Groups of 30 to 60 students move several points from year to year by chance.</li>
@@ -161,46 +169,61 @@ body{font-family:var(--font-anthropic-sans);color:var(--color-fg)}
     </ul>
   </details>
   <details class="mx-explainer" id="map-explainer">
-    <summary>&#9432; MAP test explainer: what the test is, why its scores are so detailed, and how these results became public</summary>
+    <summary><span class="mx-ex-title">&#9432; MAP test explainer</span> <span class="mx-ex-sub">What the test is, why its scores are so detailed, and how these results became public</span></summary>
     <div class="mx-ex-grid">
-      <div>
-        <h4>What MAP Growth is</h4>
-        <p>MAP Growth is a test made by NWEA that Austin ISD gives several times a year (fall, winter and spring) in math, reading and, in middle school, science. It is not the state test (STAAR) and it does not count toward grades. Teachers use it to see what each child already knows and what they are ready to learn next, and to measure how much they grow over the year.</p>
-        <h4>It adapts to each child</h4>
-        <p>MAP Growth is taken on a computer and adjusts as the child answers. It starts with a question around the child's grade level. A correct answer makes the next question harder; a wrong one makes it easier. Within a few dozen questions it homes in on the level where the child gets about half the questions right, and that level is the score. Two children in the same class can see very different questions.</p>
-        <h4>Why that makes the scores so rich</h4>
-        <ul>
-          <li><b>It measures far above and below grade level.</b> A fixed grade-level test tops out when a strong student gets everything right, and says little when a struggling student gets most things wrong. An adaptive test keeps going until it finds each child's actual level, so it can show a second grader working at fourth-grade level, or a sixth grader at third-grade level.</li>
-          <li><b>One scale for every grade.</b> Scores are reported in RIT points (short for Rasch unit, after the statistical model behind the test). The scale runs continuously from kindergarten through high school, like a height chart: a reading score of 210 means the same thing in grade 3 or grade 7.</li>
-          <li><b>Equal steps.</b> Ten RIT points of growth mean the same amount of learning whether a child starts low or high, so growth can be compared fairly across children and schools.</li>
-          <li><b>Built for measuring growth.</b> Because the same scale is used every term and year, fall-to-fall change for the same students (the growth figures on this page) is meaningful.</li>
+      <section class="mx-ex-card">
+        <div class="mx-ex-h"><span class="mx-ex-n">1</span>What MAP Growth is</div>
+        <p class="mx-ex-p">A test made by NWEA that Austin ISD gives several times a year (fall, winter and spring) in math, reading and, in middle school, science.</p>
+        <ul class="mx-ex-list">
+          <li>It is not the state test (STAAR) and does not count toward grades.</li>
+          <li>Teachers use it to see what each child already knows, what they are ready to learn next, and how much they grow over the year.</li>
+        </ul>
+      </section>
+      <section class="mx-ex-card">
+        <div class="mx-ex-h"><span class="mx-ex-n">2</span>It adapts to each child</div>
+        <ul class="mx-ex-list">
+          <li>Taken on a computer, it starts with a question around the child's grade level.</li>
+          <li>A correct answer makes the next question harder; a wrong one makes it easier.</li>
+          <li>Within a few dozen questions it homes in on the level where the child gets about half the questions right. That level is the score.</li>
+          <li>Two children in the same class can see very different questions.</li>
+        </ul>
+      </section>
+      <section class="mx-ex-card mx-ex-wide">
+        <div class="mx-ex-h"><span class="mx-ex-n">3</span>Why that makes the scores so detailed</div>
+        <ul class="mx-ex-list">
+          <li><b>It measures far above and below grade level.</b> A fixed grade-level test tops out when a strong student gets everything right and says little when a struggling student gets most things wrong. An adaptive test keeps going until it finds each child's actual level, so it can show a second grader working at fourth-grade level, or a sixth grader at third-grade level.</li>
+          <li><b>One scale for every grade.</b> Scores are reported in RIT points (short for Rasch unit, after the statistical model behind the test). The scale runs from kindergarten through high school like a height chart: a reading score of 210 means the same thing in grade 3 or grade 7.</li>
+          <li><b>Equal steps.</b> Ten RIT points of growth mean the same amount of learning whether a child starts low or high, so growth can be compared fairly.</li>
+          <li><b>Built for measuring growth.</b> The same scale is used every term and year, so fall-to-fall change for the same students (the growth figures on this page) is meaningful.</li>
           <li><b>National comparisons.</b> NWEA tests millions of students and publishes national norms, which turn a RIT score into a percentile for a student, or for a school's average compared with other schools.</li>
         </ul>
-      </div>
-      <div>
-        <h4>How to read the numbers here</h4>
-        <ul>
+      </section>
+      <section class="mx-ex-card">
+        <div class="mx-ex-h"><span class="mx-ex-n">4</span>How to read the numbers here</div>
+        <ul class="mx-ex-list">
           <li><b>RIT:</b> the school's average score in a grade and subject. Compare RIT only within the same grade and subject, since scores rise as children get older.</li>
           <li><b>School percentile:</b> where that average falls among school averages nationally. It is not the percentile of a typical student, which is usually closer to 50 (see "How the average student compares nationally" in the school profile).</li>
           <li><b>Growth percentile:</b> how much the same students grew from fall 2025 to fall 2026 compared with students nationally who started at the same score. 50 is typical.</li>
         </ul>
-        <h4>Limits to keep in mind</h4>
-        <ul>
+      </section>
+      <section class="mx-ex-card">
+        <div class="mx-ex-h"><span class="mx-ex-n">5</span>Limits to keep in mind</div>
+        <ul class="mx-ex-list">
           <li>It is one test on one day. A tired or rushed child scores lower, and small groups of students swing from year to year.</li>
-          <li>A school's average reflects who attends as much as how it teaches; growth is the fairer view of a school's effect.</li>
+          <li>Many things outside the classroom shape a school's average, so growth gives a fairer view of a school's effect.</li>
           <li>Many advanced 7th and 8th graders take a different math course test, so their schools' middle school math results cover only part of the grade.</li>
         </ul>
-        <h4>How these results became public</h4>
-        <p>In Texas, records held by public school districts are covered by the Texas Public Information Act, the state counterpart of the federal Freedom of Information Act (FOIA), which applies only to federal agencies. Anyone can ask a district for public information, for any reason. These campus results were obtained from Austin ISD through a public information request and published by Kendall Pace on Tableau Public.</p>
-        <p>Individual student records stay private. Federal student privacy law (FERPA) and the Act's student-records exception keep them confidential, so only school-level summaries are released: averages and percentiles for a whole grade or a student group. Results for very small groups are withheld so that no child can be identified, which is why some groups are missing here. No names or individual scores appear anywhere in this data.</p>
-        <h4>Learn more</h4>
-        <ul>
-          <li><a href="https://www.nwea.org/uploads/FamilyGuidetoMAPGrowth.pdf" target="_blank" rel="noopener">NWEA: A family guide to MAP Growth</a></li>
-          <li><a href="https://www.nwea.org/the-map-suite/common-questions-families/" target="_blank" rel="noopener">NWEA: Common questions from families</a></li>
-          <li><a href="https://austinisd.org/texas-public-information-act" target="_blank" rel="noopener">Austin ISD: Texas Public Information Act requests</a></li>
+      </section>
+      <section class="mx-ex-card mx-ex-wide">
+        <div class="mx-ex-h"><span class="mx-ex-n">6</span>How these results became public</div>
+        <ul class="mx-ex-list">
+          <li><b>The law:</b> records held by Texas public school districts are covered by the Texas Public Information Act, the state counterpart of the federal Freedom of Information Act (FOIA), which applies only to federal agencies. Anyone can ask a district for public information, for any reason.</li>
+          <li><b>This data:</b> these campus results were obtained from Austin ISD through a public information request and published by Kendall Pace on Tableau Public.</li>
+          <li><b>Student privacy:</b> federal student privacy law (FERPA) and the Act's student-records exception keep individual records confidential, so only school-level summaries are released: averages and percentiles for a whole grade or student group. Results for very small groups are withheld so no child can be identified, which is why some groups are missing here. No names or individual scores appear anywhere in this data.</li>
         </ul>
-      </div>
+      </section>
     </div>
+    <p class="mx-ex-more"><b>Learn more:</b> <a href="https://www.nwea.org/uploads/FamilyGuidetoMAPGrowth.pdf" target="_blank" rel="noopener">NWEA family guide to MAP Growth</a> · <a href="https://www.nwea.org/the-map-suite/common-questions-families/" target="_blank" rel="noopener">NWEA common questions from families</a> · <a href="https://austinisd.org/texas-public-information-act" target="_blank" rel="noopener">Austin ISD public information requests</a></p>
   </details>
 
   <div class="mx-step" id="step-select">
@@ -240,6 +263,7 @@ body{font-family:var(--font-anthropic-sans);color:var(--color-fg)}
       <p class="mx-sub" data-draw="profSub">—</p>
       <div class="mx-badges" data-draw="profBadges"></div>
     </div>
+    <h3 class="mx-rowh" id="glance-head">Scores, students and ZIP code <span class="mx-muted">(scores: fall 2026 MAP; ZIP figures: Census 2020-2024 and Zillow)</span></h3>
     <div class="mx-cards" id="profile-cards">
       <div class="mx-card" id="card-avg" style="--accent:#1d4ed8"><span class="mx-muted">Average school percentile across grades</span><span class="mx-big dash-skeleton" data-draw="cAvg"></span><span class="mx-muted" data-draw="cAvgRank">—</span></div>
       <div class="mx-card" id="card-low" style="--accent:#c2410c"><span class="mx-muted">Low-income students</span><span class="mx-big dash-skeleton" data-draw="cLow"></span><span class="mx-muted" data-draw="cLowSrc">—</span></div>
@@ -463,6 +487,7 @@ body{font-family:var(--font-anthropic-sans);color:var(--color-fg)}
     <h3>Data set</h3>
     <p>Interested in the data set behind this explorer? <a href="https://docs.google.com/spreadsheets/d/13__B6QQC3xtKuz54Ze1EwJppNibfAxRDqZhZFSbNdFA/edit?usp=sharing" target="_blank" rel="noopener">Get it from this Google Sheet</a>.</p>
     <p>The MAP scores are based on data collected and published by Kendall Pace in her <a href="https://public.tableau.com/app/profile/kendallpace/viz/AustinISDFall2026MAPSummary/Story1?publish=yes" target="_blank" rel="noopener">Austin ISD Fall 2026 MAP Summary on Tableau Public</a>. Thank you, Kendall, for doing the hard work of making this data set available to the community.</p>
+    <p>Questions, corrections or want to hear about updates? Email Ernesto at <a href="mailto:ernesto.humpierres@gmail.com">ernesto.humpierres@gmail.com</a>.</p>
     <p class="mx-muted">Explorer by Ernesto Humpierres. Data collected by Kendall Pace.</p>
   </footer>
 </div>

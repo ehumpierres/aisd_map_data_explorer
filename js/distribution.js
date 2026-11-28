@@ -97,7 +97,8 @@ dash.draw('distChart', (el) => {
     .attr('text-anchor', r.avg_rit >= r.national_mean ? 'start' : 'end').style('fill', '#1d4ed8').style('font-size', '12px').style('font-weight', 600)
     .style('paint-order', 'stroke').style('stroke', 'var(--color-panel)').style('stroke-width', 3);
   lab.append('tspan').text('Estimated spread at this school');
-  lab.append('tspan').attr('x', lab.attr('x')).attr('dy', '1.2em').style('font-weight', 400).text('(assumes a bell shape)');
+  lab.append('tspan').attr('x', lab.attr('x')).attr('dy', '1.2em').style('font-weight', 400).text('(a bell shape based on the tested');
+  lab.append('tspan').attr('x', lab.attr('x')).attr('dy', '1.2em').style('font-weight', 400).text('students\' average and standard deviation)');
   fit(lab);
   if (tailOk) svg.append('text').attr('x', x(tailV)).attr('y', y(pdf(tailV, r.avg_rit, r.rit_sd)) - 8).attr('text-anchor', 'middle')
     .text('faded: least certain').style('fill', '#1d4ed8').style('opacity', 0.75).style('font-size', '11px').style('font-style', 'italic')
