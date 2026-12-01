@@ -107,6 +107,9 @@ body{font-family:var(--font-anthropic-sans);color:var(--color-fg)}
 .mx-heat td .w{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:999px;background:#fef3c7;color:#92400e;font-size:var(--cds-font-size-caption);font-weight:700;line-height:1.3}
 .mx-heat td .r{font-size:var(--cds-font-size-caption);opacity:.9;display:block}
 .mx-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.mx-legend .mx-lg-h{font-weight:700;color:var(--color-fg)}
+.mx-legend .mx-lg-break{flex-basis:100%;height:0}
+.mx-legend .mx-lg-sample svg{vertical-align:-2px;margin-right:6px}
 .mx-legend span.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .mx-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-variant-numeric:tabular-nums}
 .mx-list li{display:flex;justify-content:space-between;gap:var(--cds-gap-md);border-bottom:1px solid var(--color-border-line);padding-bottom:4px}
@@ -325,10 +328,10 @@ body{font-family:var(--font-anthropic-sans);color:var(--color-fg)}
     <div class="mx-panel" id="rank-panel">
       <div class="mx-phead"><h3 data-draw="rankTitle">—</h3><button class="mx-analysis-btn" type="button" aria-pressed="false"><span class="off">Show analysis</span><span class="on">Hide analysis</span></button></div>
       <div class="mx-chips" data-draw="chips" data-keys="school,level,grade,subject,subgroup,measure,topn,analysis"></div>
-      <div class="mx-explain" data-draw="explain" data-kind="rank" data-source="growthQuad"></div>
-      <div class="mx-legend" data-draw="legend" data-legend="rank"></div>
       <p class="mx-muted">The selected school is highlighted. With Analysis on, each bar is colored by its growth group, so you can see whether high scorers are also growing. Click a bar to select that school.</p>
+      <div class="mx-legend" data-draw="legend" data-legend="rank"></div>
       <div class="mx-chart" data-draw="rankChart" data-source="scores" style="min-height:260px"></div>
+      <div class="mx-explain" data-draw="explain" data-kind="rank" data-source="growthQuad"></div>
     </div>
     <div class="mx-panel mx-seg-panel" id="rank-segments" hidden>
       <h3>What the growth groups mean</h3>
@@ -347,20 +350,20 @@ body{font-family:var(--font-anthropic-sans);color:var(--color-fg)}
     <div class="mx-panel" id="curve-panel">
       <div class="mx-phead"><h3>School percentile by grade, fall 2026</h3><button class="mx-analysis-btn" type="button" aria-pressed="false"><span class="off">Show analysis</span><span class="on">Hide analysis</span></button></div>
       <div class="mx-chips" data-draw="chips" data-keys="school,subject,subgroup,compare,analysis"></div>
-      <div class="mx-explain" data-draw="explain" data-kind="curves" data-source="medianGap"></div>
-      <div class="mx-legend" data-draw="curveLegend"></div>
-      <div class="mx-legend" data-draw="legend" data-legend="curves"></div>
       <p class="mx-muted">Each point is a different group of children, so this is a snapshot across grades, not one class over time. The dashed line is the AISD median. With Analysis on, the selected school's points show the gap to the median.</p>
       <div data-draw="curveInsight" data-source="medianGap"></div>
+      <div class="mx-legend" data-draw="curveLegend"></div>
+      <div class="mx-legend" data-draw="legend" data-legend="curves"></div>
       <div class="mx-chart" data-draw="curveChart" data-source="scores schools" style="min-height:320px"></div>
+      <div class="mx-explain" data-draw="explain" data-kind="curves" data-source="medianGap"></div>
     </div>
     <div class="mx-panel" id="cohort-panel">
       <div class="mx-phead"><h3>Same students, one year apart</h3><button class="mx-analysis-btn" type="button" aria-pressed="false"><span class="off">Show analysis</span><span class="on">Hide analysis</span></button></div>
       <div class="mx-chips" data-draw="chips" data-keys="school,subject,subgroup,analysis"></div>
-      <div class="mx-explain" data-draw="explain" data-kind="cohort" data-source="scores"></div>
+      <p class="mx-muted">Each row follows the same students: the hollow dot is where they stood last fall (in the previous grade), the arrow shows the move, and the solid dot is where they are this fall. Moving right means they gained ground on schools nationally; moving left means they fell back. On the right is the growth percentile: 50 is typical growth for students who started at that level. With Analysis on, each grade is labeled with its growth group.</p>
       <div class="mx-legend" data-draw="legend" data-legend="cohort"></div>
-      <p class="mx-muted">For each grade: where these students' average stood in fall 2025, in the previous grade (hollow dot), and where it stands in fall 2026 (solid dot). On the right is the growth percentile: 50 is typical growth for students who started at that level. With Analysis on, each grade is labeled with its growth group.</p>
       <div class="mx-chart" data-draw="cohortChart" data-source="scores" style="min-height:200px"></div>
+      <div class="mx-explain" data-draw="explain" data-kind="cohort" data-source="scores"></div>
     </div>
   </section>
 
@@ -368,10 +371,10 @@ body{font-family:var(--font-anthropic-sans);color:var(--color-fg)}
     <div class="mx-panel" id="growth-panel">
       <div class="mx-phead"><h3 data-draw="growthTitle">—</h3><button class="mx-analysis-btn" type="button" aria-pressed="false"><span class="off">Show analysis</span><span class="on">Hide analysis</span></button></div>
       <div class="mx-chips" data-draw="chips" data-keys="level,grade,subject,subgroup,analysis"></div>
-      <div class="mx-explain" data-draw="explain" data-kind="growth" data-source="growthQuad"></div>
-      <div class="mx-legend" data-draw="legend" data-legend="growth"></div>
       <p class="mx-muted">Across: where the students' average stood last fall (school percentile). Up: their growth percentile this year. Schools in the upper-left started below the national middle and grew faster than expected, which means they are closing the gap. Click a dot to select that school.</p>
+      <div class="mx-legend" data-draw="legend" data-legend="growth"></div>
       <div class="mx-chart" data-draw="growthChart" data-source="scores" style="min-height:380px"></div>
+      <div class="mx-explain" data-draw="explain" data-kind="growth" data-source="growthQuad"></div>
     </div>
     <div class="mx-panel mx-seg-panel" id="growth-segments" hidden>
       <h3>What the four growth groups mean</h3>
@@ -407,10 +410,10 @@ body{font-family:var(--font-anthropic-sans);color:var(--color-fg)}
     <div class="mx-panel" id="scatter-panel">
       <div class="mx-phead"><h3 data-draw="scatterTitle">—</h3><button class="mx-analysis-btn" type="button" aria-pressed="false"><span class="off">Show analysis</span><span class="on">Hide analysis</span></button></div>
       <div class="mx-chips" data-draw="chips" data-keys="level,xvar,yavg,subject,subgroup,analysis"></div>
-      <div class="mx-explain" data-draw="explain" data-kind="nbhd" data-source="nbhdQuad"></div>
+      <p class="mx-muted">Each dot is a school at the same level as the selected school. The dashed line is the straight-line trend. Schools above it score higher than the neighborhood measure alone would predict. Schools without an attendance zone (choice schools) drop out of the zone measures. Correlation is not causation: many things besides a school's teaching differ between neighborhoods.</p>
       <div class="mx-legend" data-draw="legend" data-legend="nbhd"></div>
-      <p class="mx-muted">Each dot is a school at the same level as the selected school. The dashed line is the straight-line trend. Schools above it score higher than the neighborhood measure alone would predict. Hollow dots use an estimated low-income share. Schools without an attendance zone (choice schools) drop out of the zone measures. Correlation is not causation: many things besides a school's teaching differ between neighborhoods.</p>
       <div class="mx-chart" data-draw="scatterChart" data-source="trend fitStats nbhdQuad" style="min-height:380px"></div>
+      <div class="mx-explain" data-draw="explain" data-kind="nbhd" data-source="nbhdQuad"></div>
     </div>
     <div class="mx-panel mx-seg-panel" id="nbhd-segments" hidden>
       <h3>What the four neighborhood groups mean</h3>
@@ -442,10 +445,10 @@ body{font-family:var(--font-anthropic-sans);color:var(--color-fg)}
     <div class="mx-panel" id="map-panel">
       <div class="mx-phead"><h3>Schools on the map</h3><button class="mx-analysis-btn" type="button" aria-pressed="false"><span class="off">Show analysis</span><span class="on">Hide analysis</span></button></div>
       <div class="mx-chips" data-draw="chips" data-keys="geo,grade,subject,subgroup,zipvar,dotvar,analysis"></div>
-      <div class="mx-explain" data-draw="explain" data-kind="map" data-source="nbhdQuad"></div>
-      <div class="mx-legend" data-draw="legend" data-legend="map"></div>
       <p class="mx-muted">Switch between ZIP codes and school attendance zones above. ZIP codes are shaded across Austin, including those without an AISD school, but they do not match the areas schools serve. Attendance zones are AISD's 2026-27 boundaries (after this year's closures) for the selected school's level; their Census figures are estimates that blend the block groups overlapping each zone. Zones describe who lives in the area a school is assigned, not who enrolls: transfers and choice programs change that mix. Click a zone or a school to select it. With Analysis on, schools at the selected school's level are colored by neighborhood group (using the measure chosen in the Neighborhood view). Click a school to select it.</p>
+      <div class="mx-legend" data-draw="legend" data-legend="map"></div>
       <div class="mx-chart" data-draw="mapChart" data-source="schools zips zones scores schoolAvg nbhdQuad" style="min-height:420px"></div>
+      <div class="mx-explain" data-draw="explain" data-kind="map" data-source="nbhdQuad"></div>
     </div>
     <div class="mx-panel mx-seg-panel" id="map-segments" hidden>
       <h3>What the neighborhood groups mean</h3>
@@ -475,7 +478,7 @@ body{font-family:var(--font-anthropic-sans);color:var(--color-fg)}
       <ul>
         <li>MAP scores: Austin ISD Fall 2026 MAP Summary on Tableau Public (NWEA fall 2025 to fall 2026 growth report, beginning of year 2026-27). Results for groups too small to report are withheld and left out here. Spanish reading is left out.</li>
         <li>School locations: NCES Common Core of Data school directory (2023), via the Urban Institute Education Data API.</li>
-        <li>Low-income share: Texas Education Agency economically disadvantaged reports, 2025-26 (2024-25 where 2025-26 is withheld). For 23 schools TEA withholds the figure in both years, so the NCES 2023 free and reduced-price lunch share is used as an estimate (shown as hollow dots and marked as estimates). Where both sources report, they agree closely (correlation 0.99).</li>
+        <li>Low-income share: Texas Education Agency economically disadvantaged reports, 2025-26, or 2024-25 (from the Texas Academic Performance Reports) for the 36 schools whose 2025-26 figure is withheld or not yet available. Earlier versions used 2022-23 federal free and reduced-price lunch data as an estimate for 23 schools; the state's 2024-25 figures replaced it on November 30, 2026.</li>
         <li>National student and school norms: NWEA 2025 MAP Growth norms quick reference (fall means and standard deviations).</li>
         <li>ZIP income and home values: U.S. Census American Community Survey 2020-2024 5-year estimates (tables B19013 and B25077), and the Zillow Home Value Index for October 2026.</li>
         <li>Attendance zones: Austin ISD's public 2026-27 boundary map (existing boundaries with this year's reassignments for closed schools), published on ArcGIS for the 2026 transportation hubs. Proposed 2027-28 changes (Linder ES, Marshall MS) are not shown. Odom has no zone of its own in that map; choice schools have none.</li>

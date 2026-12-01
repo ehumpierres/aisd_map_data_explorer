@@ -41,7 +41,7 @@ dash.draw('cLow', mxCard('pct_low_income', (v) => Math.round(v) + '%'));
 dash.draw('cInc', mxCard('zip_median_income', (v) => window.MX.fmtMoney(v)));
 dash.draw('cHome', mxCard('zip_median_home_value_census', (v) => window.MX.fmtMoney(v)));
 dash.draw('cZil', mxCard('zip_home_value_zillow', (v) => window.MX.fmtMoney(v)));
-dash.draw('cLowSrc', (el) => { const s = window.MX.school(dash.params().school); el.textContent = s ? (s.estimated ? 'Estimate: TEA withholds this figure; NCES 2023 lunch data' : 'Texas Education Agency, 2025-26') : '—'; });
+dash.draw('cLowSrc', (el) => { const s = window.MX.school(dash.params().school); el.textContent = s ? ({'TEA 2025-26':'Texas Education Agency, 2025-26','TEA 2024-25':'Texas Education Agency, 2024-25','TEA 2024-25 (2025-26 withheld)':'Texas Education Agency, 2024-25 (2025-26 figure withheld)'}[s.low_income_source] || 'Texas Education Agency') : '—'; });
 
 dash.draw('heat', (el) => {
   const MX = window.MX; const rows = MX.rows(); const p = dash.params();

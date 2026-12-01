@@ -136,9 +136,18 @@ dash.draw('legend', (el) => {
     if (on) { add('Above the AISD median', {fill: '#2e8b57', dot: true}); add('Below the AISD median', {fill: '#c0392b', dot: true}); }
   }
   if (kind === 'cohort') {
-    add('Fall 2025, previous grade', {ring: dash.colors[0]}); add('Fall 2026', {fill: dash.colors[0], dot: true});
-    if (on) quads('growth'); else { add('Growth 50 or more: typical or faster', {fill: 'var(--color-ok)'}); add('Growth under 50: slower than typical', {fill: 'var(--color-warn)'}); }
-    add('50th percentile', {line: 'var(--cds-chart-reference)', dash: true});
+    // Row 1: how to read one row (shape), shown with a neutral sample
+    const head = (t) => { const h = document.createElement('span'); h.className = 'mx-lg-h'; h.textContent = t; el.appendChild(h); };
+    head('Each row:');
+    const sample = document.createElement('span'); sample.className = 'mx-lg-sample';
+    sample.innerHTML = '<svg width="64" height="14" viewBox="0 0 64 14" aria-hidden="true"><line x1="7" y1="7" x2="50" y2="7" stroke="#6b7280" stroke-width="3" opacity=".5"/><path d="M45,3 L51,7 L45,11Z" fill="#6b7280"/><circle cx="7" cy="7" r="5" fill="#fff" stroke="#6b7280" stroke-width="2"/><circle cx="57" cy="7" r="5" fill="#6b7280"/></svg>';
+    const st = document.createElement('span'); st.textContent = 'last fall (2025, previous grade) \u2192 this fall (2026)';
+    const s1 = document.createElement('span'); s1.append(sample, st); el.appendChild(s1);
+    el.appendChild(Object.assign(document.createElement('span'), {className: 'mx-lg-break'}));
+    // Row 2: what the color means
+    head('Color = growth:');
+    if (on) quads('growth'); else { add('typical or faster (50+)', {fill: 'var(--color-ok)', dot: true}); add('slower than typical (under 50)', {fill: 'var(--color-warn)', dot: true}); }
+    add('50th percentile (middle of U.S. schools)', {line: 'var(--cds-chart-reference)', dash: true});
   }
   if (kind === 'growth') {
     if (on) quads('growth'); else { add('Selected school', {fill: dash.colors[0], dot: true}); add('Other schools', {fill: 'var(--cds-chart-muted)', dot: true}); add('Closing-the-gap area', {fill: 'rgba(46,139,87,.25)'}); }
@@ -147,7 +156,7 @@ dash.draw('legend', (el) => {
   if (kind === 'nbhd') {
     if (on) { quads('nbhd'); add('Median lines (quadrant split)', {line: 'var(--color-fg-muted)', dash: true}); }
     else { add('Selected school', {fill: dash.colors[0], dot: true}); add('Above trend', {fill: dash.colors[1], dot: true}); add('Below trend', {fill: 'var(--cds-chart-muted)', dot: true}); }
-    add('Hollow dot: estimated low-income share', {ring: 'var(--cds-chart-muted)'}); add('Trend line', {line: 'var(--cds-chart-reference)', dash: true});
+    add('Trend line', {line: 'var(--cds-chart-reference)', dash: true});
   }
   if (kind === 'map') {
     const zone = p.geo === 'zone';
@@ -274,7 +283,7 @@ dash.draw('explain', (el) => {
     const me = g.data.find((r) => r.campus === school);
     if (me) { const q = MX.quadOf('nbhd', me.segment); para(school + ' is in "' + q.name + '", ', num(sign(me.difference), 'nbhdQuad', 'difference', 'campus=' + encodeURIComponent(school)), ' percentile points from the trend line' + (me.estimated ? ' (its low-income share is an estimate)' : '') + '.'); }
     if (kind === 'map') para('On the map, look for clusters: groups of the same color in one part of town usually reflect neighborhood income more than school practice. A green dot surrounded by red ones is a school beating the odds in its own area.');
-    para('These groups describe patterns, not causes. ' + (X.src === 'zip' ? 'ZIP codes are a rough stand-in for who attends a school; attendance-zone measures fit better, and the low-income share is more direct still.' : (X.src === 'zone' ? 'Attendance-zone figures describe the neighborhood a school is assigned, not the students who actually enroll (transfers and choice programs change that mix), and they are estimated by blending Census block groups that overlap each zone.' : (xv === 'pct_low_income' ? 'Schools marked as estimates use 2023 federal lunch data.' : 'School figures come from the Texas Education Agency\'s 2024-25 reports.'))));
+    para('These groups describe patterns, not causes. ' + (X.src === 'zip' ? 'ZIP codes are a rough stand-in for who attends a school; attendance-zone measures fit better, and the low-income share is more direct still.' : (X.src === 'zone' ? 'Attendance-zone figures describe the neighborhood a school is assigned, not the students who actually enroll (transfers and choice programs change that mix), and they are estimated by blending Census block groups that overlap each zone.' : (xv === 'pct_low_income' ? 'The low-income share is the state\'s 2025-26 figure, or 2024-25 where the newer one is withheld.' : 'School figures come from the Texas Education Agency\'s 2024-25 reports.'))));
   }
   if (!parts.length) return;
   el.append(head, ...parts);
