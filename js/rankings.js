@@ -19,6 +19,7 @@ dash.draw('rankChart', (el) => {
   if (sel && !shown.includes(sel)) { shown = shown.concat([sel]); gap = true; }
   const W = el.clientWidth || 600, rowH = 26;
   const short = (c) => c.replace(' Elementary','').replace(' Middle School',' MS');
+  const chg = (c) => { const x = MX.school(c); return !!(x && x.change_2627); };
   const labels = shown.map((r) => r._rank + '. ' + short(r.campus));
   const svg = d3.select(el).append('svg').attr('role','img').attr('aria-label', 'Bar chart ranking schools by ' + MX.measureLabel[key]);
   const meas = svg.append('g'); let lw = 0;
@@ -49,7 +50,10 @@ dash.draw('rankChart', (el) => {
         .style('fill', '#fef3c7').style('stroke', '#d97706').style('stroke-width', 2);
       row.append('path').attr('d', 'M6,' + (rowH/2 - 5) + ' L12,' + (rowH/2) + ' L6,' + (rowH/2 + 5) + 'Z').style('fill', '#d97706');
     }
-    row.append('text').attr('x', m.l - 8).attr('y', rowH/2).attr('dy','0.35em').attr('text-anchor','end').text(labels[i])
+    const lt = row.append('text').attr('x', m.l - 8).attr('y', rowH/2).attr('dy','0.35em').attr('text-anchor','end');
+    lt.append('tspan').text(labels[i]);
+    if (chg(r.campus)) lt.append('tspan').text(' \u26A0').style('fill', '#be185d').style('font-weight', 800);
+    lt
       .style('fill', isSel ? '#111' : null).style('font-weight', isSel ? 800 : null);
     row.append('rect').attr('x', x(lo)).attr('y', isSel ? 4 : 5).attr('height', isSel ? rowH - 8 : rowH - 10).attr('width', Math.max(1, x(r[key]) - x(lo))).attr('rx', 4)
       .style('fill', fill).style('stroke', isSel ? '#111' : 'none').style('stroke-width', isSel ? 2 : 0);

@@ -119,7 +119,7 @@ dash.draw('legend', (el) => {
     else if (opts.ring) { sw.style.borderRadius = '50%'; sw.style.border = '2px solid ' + opts.ring; sw.style.background = 'var(--color-bg)'; }
     else if (opts.none) { sw.style.display = 'none'; }
     else { sw.style.background = opts.fill; if (opts.dot) sw.style.borderRadius = '50%'; if (opts.wide) sw.style.width = '48px'; }
-    s.append(sw, txt); el.appendChild(s);
+    s.append(sw, txt); if (opts.cls) s.className = opts.cls; el.appendChild(s);
   };
   const quads = (k) => MX.QUAD[k].forEach((q) => add(q.name, {fill: q.color, dot: true}));
   const gapScale = () => add('Analysis: green is above the AISD median for that grade, red is below', {fill: 'linear-gradient(90deg,#c0392b,#f5f5f4,#2e8b57)', wide: true});
@@ -131,6 +131,7 @@ dash.draw('legend', (el) => {
     if (on) { quads('growth'); add('Bars colored by growth group for this grade and subject; gray means no growth result', {none: true}); }
     else { add('Selected school', {fill: dash.colors[0]}); add('Other schools', {fill: 'var(--cds-chart-muted)'}); }
     add('AISD median', {line: 'var(--cds-chart-reference)', dash: true});
+    add('\u26A0 Changed in the 2026-27 consolidation (took in students or a program)', {none: true, cls: 'mx-lg-change'});
   }
   if (kind === 'curves') {
     if (on) { add('Above the AISD median', {fill: '#2e8b57', dot: true}); add('Below the AISD median', {fill: '#c0392b', dot: true}); }

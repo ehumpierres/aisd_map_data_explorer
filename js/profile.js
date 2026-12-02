@@ -9,6 +9,15 @@ dash.draw('profBadges', (el) => {
   [s.level + ' school', 'Grades ' + s.grades, (s.zips && s.zips !== s.zip) ? 'ZIPs ' + s.zips : 'ZIP ' + s.zip].concat(s.enrollment ? [s.enrollment + ' students enrolled'] : []).forEach((t) => {
     const b = document.createElement('span'); b.className = 'mx-badge'; b.textContent = t; el.appendChild(b);
   });
+  if (s.change_2627) { const b = document.createElement('span'); b.className = 'mx-badge mx-badge-change'; b.textContent = '\u26A0 Changed in 2026-27'; el.appendChild(b); }
+});
+dash.draw('changeNote', (el) => {
+  const s = window.MX.school(dash.params().school);
+  el.hidden = !(s && s.change_2627);
+  el.replaceChildren();
+  if (!(s && s.change_2627)) return;
+  const h = document.createElement('b'); h.textContent = '\u26A0 Changed in the 2026-27 consolidation: ';
+  el.append(h, 'this school ' + s.change_2627 + '. Its fall 2026 test takers may differ from the earlier student figures shown here (low-income share, English learners, attendance and enrollment are from 2024-25 or 2025-26).');
 });
 dash.draw('zipNote', (el) => {
   const s = window.MX.school(dash.params().school);

@@ -69,7 +69,9 @@
     return {
       show(ev, parts){
         t.replaceChildren();
+        const sc0 = typeof parts[0] === 'string' && MX._sc ? MX._sc.find((x) => x.campus === parts[0]) : null;
         parts.forEach((p, i) => { const line = document.createElement('div'); if (i === 0) { const b = document.createElement('b'); b.textContent = p; line.appendChild(b); } else line.textContent = p; t.appendChild(line); });
+        if (sc0 && sc0.change_2627) { const c = document.createElement('div'); c.className = 'mx-tip-change'; const b = document.createElement('b'); b.textContent = '\u26A0 Changed in 2026-27 consolidation: '; c.append(b, 'this fall\'s students may differ from earlier years (see school profile)'); t.appendChild(c); }
         t.hidden = false;
         const br = box.getBoundingClientRect();
         let x = ev.clientX - br.left + 12, y = ev.clientY - br.top + 12;

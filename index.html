@@ -77,6 +77,12 @@ body{font-family:var(--font-anthropic-sans);color:var(--color-fg)}
 .mx-prof{border-radius:14px;padding:22px 24px;background:linear-gradient(120deg,rgba(29,78,216,.10),rgba(14,116,144,.10));display:flex;flex-direction:column;gap:8px}
 .mx-prof h2{font-size:clamp(1.4rem,2.6vw,2rem);font-weight:800;letter-spacing:-0.01em}
 .mx-badges{display:flex;flex-wrap:wrap;gap:8px}
+.mx-badge-change{background:#be185d !important;color:#fff !important;font-weight:800}
+.mx-change{margin:10px 0 0;padding:10px 14px;border-radius:8px;background:#fdf2f8;border-left:5px solid #be185d;color:#831843;line-height:1.5;font-size:var(--cds-font-size-body)}
+.mx-change b{color:#be185d}
+.mx-lg-change{color:#be185d;font-weight:700}
+.mx-tip-change{margin-top:6px;padding:6px 8px;border-radius:6px;background:#fdf2f8;border-left:4px solid #be185d;color:#831843}
+.mx-tip-change b{color:#be185d}
 .mx-badge{background:var(--color-panel);border-radius:999px;padding:4px 12px;font-size:var(--cds-font-size-caption);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.06)}
 .mx-chart{position:relative;width:100%;min-height:220px}
 .mx-chart svg{display:block;width:100%;overflow:visible}
@@ -268,6 +274,7 @@ body{font-family:var(--font-anthropic-sans);color:var(--color-fg)}
       <h2 data-draw="profTitle">—</h2>
       <p class="mx-sub" data-draw="profSub">—</p>
       <div class="mx-badges" data-draw="profBadges"></div>
+      <p class="mx-change" data-draw="changeNote" data-source="schools" hidden></p>
     </div>
     <h3 class="mx-rowh" id="glance-head">Scores, students and ZIP code <span class="mx-muted">(scores: fall 2026 MAP; ZIP figures: Census 2020-2024 and Zillow)</span></h3>
     <div class="mx-cards" id="profile-cards">
@@ -481,6 +488,7 @@ body{font-family:var(--font-anthropic-sans);color:var(--color-fg)}
         <li>Low-income share: Texas Education Agency economically disadvantaged reports, 2025-26, or 2024-25 (from the Texas Academic Performance Reports) for the 36 schools whose 2025-26 figure is withheld or not yet available. Earlier versions used 2022-23 federal free and reduced-price lunch data as an estimate for 23 schools; the state's 2024-25 figures replaced it on November 30, 2026.</li>
         <li>National student and school norms: NWEA 2025 MAP Growth norms quick reference (fall means and standard deviations).</li>
         <li>ZIP income and home values: U.S. Census American Community Survey 2020-2024 5-year estimates (tables B19013 and B25077), and the Zillow Home Value Index for October 2026.</li>
+        <li>Schools marked "Changed in 2026-27" (21 schools): AISD's consolidation impact matrices and family letters (November 2025), listing which schools took in students from closed campuses or relocated dual language programs. Their fall 2026 students may differ from the earlier student figures shown.</li>
         <li>Attendance zones: Austin ISD's public 2026-27 boundary map (existing boundaries with this year's reassignments for closed schools), published on ArcGIS for the 2026 transportation hubs. Proposed 2027-28 changes (Linder ES, Marshall MS) are not shown. Odom has no zone of its own in that map; choice schools have none.</li>
         <li>Zone and ZIP neighborhood figures: U.S. Census American Community Survey 2020-2024 5-year estimates by block group and ZIP code (tables B19013, B25077, B15003, B11001, B25003).</li>
         <li>English learners, chronic absenteeism, teacher experience and enrollment: Texas Education Agency, Texas Academic Performance Reports for 2020-21 through 2024-25 (chronic absenteeism for 2024-25 from each campus report). Small counts are masked by the state.</li>
